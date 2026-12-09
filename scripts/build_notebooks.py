@@ -429,20 +429,40 @@ else:
         code("""
 guide = project / "reports" / "generated" / "decision_guide_status.md"
 guide.parent.mkdir(parents=True, exist_ok=True)
+lines = ["# Decision guide status", ""]
 if measured.empty:
-    text = (
-        "# Decision guide status\\n\\n"
-        "No successful measured distributed runs are loaded. "
+    lines.append(
+        "No successful measured runs are loaded. "
         "A choice by sequence length, GPU count, or network cannot be made. "
-        "Ring Attention, DistFlashAttn, DeepSpeed Ulysses, and USP remain untested on the required hardware.\\n"
+        "Ring Attention, DistFlashAttn, DeepSpeed Ulysses, and USP remain untested on the required hardware."
     )
 else:
-    text = (
-        "# Decision guide status\\n\\n"
-        f"Loaded {len(measured)} successful measured rows. "
-        "Inspect dtype, GPU model, and topology before comparing them. "
-        "This notebook does not name a universal winner.\\n"
-    )
+    methods = sorted(set(measured["method"].astype(str)))
+    distributed = [name for name in methods if name != "single_gpu_sdpa"]
+    lines.append(f"Loaded {len(measured)} successful measured rows.")
+    for column in ("method", "variant", "dtype", "gpu_model", "gpu_architecture", "topology", "phase"):
+        if column in measured.columns:
+            values = ", ".join(sorted(set(measured[column].dropna().astype(str))))
+            lines.append(f"- {column}: {values}")
+    if "global_sequence_length" in measured.columns:
+        lengths = ", ".join(str(int(value)) for value in sorted(set(measured["global_sequence_length"])))
+        lines.append(f"- sequence lengths: {lengths}")
+    archives = sorted((project / "results").glob("baseline_evidence_*.zip"))
+    if archives:
+        lines.append(f"- local archive: results/{archives[-1].name}")
+    lines.append("")
+    if not distributed:
+        lines.append(
+            "These rows are the single-GPU SDPA baseline. "
+            "Ring Attention, DistFlashAttn, DeepSpeed Ulysses, and USP have no measured GPU rows. "
+            "A choice by sequence length, GPU count, or network cannot be made."
+        )
+    else:
+        lines.append(
+            "Inspect dtype, GPU model, and topology before comparing rows. "
+            "This notebook does not name a universal winner. Untested methods stay untested."
+        )
+text = "\\n".join(lines) + "\\n"
 guide.write_text(text)
 print(guide.read_text())
         """),

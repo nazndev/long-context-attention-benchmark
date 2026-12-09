@@ -8,6 +8,11 @@ __pycache__/
 dist/
 build/
 .DS_Store
+~$*
+
+# Submission drafts in Markdown. The Word files are the copies that are shared.
+reports/project_proposal.md
+reports/project_progress_report.md
 
 # Internal instruction documents. Keep these on the local machine only.
 # Covers this assignment's research plan and later revisions of the same kind.

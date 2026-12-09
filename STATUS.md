@@ -13,9 +13,9 @@ Host for every command below: Apple M4, no NVIDIA GPU. Python 3.12 virtualenv `.
 | T1 | blocked | Adapters and `python -m spbench.benchmark` exist. On this host the command exits 2 and does not time Ring, DistFlashAttn, or Ulysses. | Successful runs from 2 GPUs upward, with a per-method capacity table and real OOM or censored status. No run IDs yet. |
 | T2 | blocked | Topology fields and the Nsight command builder are in the code. `scripts/preflight.sh` recorded that `nvidia-smi` is absent and refused to guess a NIC. | Matched PCIe and 100 GbE runs, verified transport, per-rank throughput and memory, and profiler traces. |
 | T3 | partial | Genuine USP is defined as both degrees greater than 1. CPU checks match dense attention for legal layouts. Zigzag query-owned pairs are exactly balanced: each rank owns \(c(S+1)\) pairs. `basic` + `ring_low` is rejected (132 matrix rows) because it is not causal. | A successful 4-GPU (or larger) hybrid run, and measured per-rank kernel time. The pair-count identity is not that measurement. |
-| D1 | blocked | Plot functions exist and refuse fixture rows. Notebook 02 and notebook 04 wrote no measured figure. One analytical figure exists. | Throughput and memory plots from measured runs, for each method, GPU count, and sequence length. |
+| D1 | partial | Plot functions refuse fixture rows. Notebook 04 drew throughput and memory figures from 100 successful Tesla T4 FP16 rows in `results/baseline_evidence_20261209T092245Z.zip`. | The same plots for Ring, DistFlashAttn, Ulysses, and USP. |
 | D2 | not_started | `reports/decision_guide.md` and `reports/generated/decision_guide_status.md` both say no choice can be made. | A 1–2 page PDF whose choices cite measured run IDs. |
-| P1 | partial | `reports/preliminary_findings.md`, `docs/upstream_audit.md`, CPU tests, dry-run, and locally executed notebooks. | The same notebooks have not been run inside Google Colab. The single-GPU baseline was skipped here because CUDA is absent. |
+| P1 | partial | `reports/preliminary_findings.md`, `docs/upstream_audit.md`, CPU tests, dry-run, notebook 01 on Colab, and the T4 baseline ZIP from notebook 02. | Distributed GPU measurements. The Mac still has no CUDA device. |
 
 ## Phase 1 acceptance
 
@@ -23,11 +23,11 @@ Host for every command below: Apple M4, no NVIDIA GPU. Python 3.12 virtualenv `.
 | --- | --- | --- |
 | CPU tests pass | verified | `.venv/bin/python -m pytest -q` → 33 passed. The original 28 are classified in `docs/phase1_technical_review.md`. Five more lock the Colab baseline contract. |
 | Dry-run rejects illegal cases | verified | `results/processed/dry_run_matrix.json`. Counts: blocked 1144, duplicate 176, rejected 132, hypothetical 1144, planned 0. All 132 rejections are `usp/basic/ring_low`. |
-| No fabricated GPU results | verified | No file under `results/figures/measured` except `.gitkeep`. Baseline manifest status is `skipped_no_cuda`. |
+| No fabricated GPU results | verified | The only measured GPU rows are the Colab T4 run in `results/baseline_evidence_20261209T092245Z.zip`. Those files are gitignored. No distributed timing was invented. |
 | Unresolved dependencies named | verified | `ring_flash_attn`, `lightseq`, `deepspeed`, `yunchang`, and `flash_attn` do not import. LightSeq has no license file. FlashAttention HEAD versus ring-flash-attention 0.1.8 is unresolved. |
 | Notebooks valid and executed locally | verified | nbformat validation passed. Local kernel `spbench-cpu` executed every code cell in all four notebooks with no cell error. |
 | Colab package prepared | verified | `python3 scripts/make_colab_package.py` writes `spbench_colab.zip`. It omits `.venv`, `requirements-cpu-dev.txt`, and the internal research plan. |
-| Colab GPU execution | pending | Notebooks 01 and 02 have not been run inside Google Colab. Local execution only confirms the skip path. |
+| Colab GPU execution | partial | Notebook 01 ran on a T4. Notebook 02 measured FP16 SDPA on a Tesla T4 through length 16384. Both archives are in `results/`. | Notebook 03 needs at least two GPUs and was not run. |
 
 ## Commands and results
 
@@ -74,9 +74,9 @@ Kernel `spbench-cpu`. No code cell raised.
 | Notebook | Result |
 | --- | --- |
 | `notebooks/01_colab_setup_and_preliminary.ipynb` | Re-ran locally after the Colab fixes. CPU tests passed. Dry-run still has zero planned measured rows. The notebook shipped in `spbench_colab.zip` has no saved outputs, so a Colab run is not confused with this Mac. |
-| `notebooks/02_colab_single_gpu_baseline.ipynb` | Re-ran locally. Status `skipped_no_cuda`. Capacity for both `forward` and `forward_backward` is `censored`, with no last success and no OOM, because no CUDA device exists. No throughput or memory figure was written. |
+| `notebooks/02_colab_single_gpu_baseline.ipynb` | Colab T4 run on 2026-12-09. FP16, `pytorch_sdpa_mem_efficient`. Both phases succeeded through 16384 with no OOM. Capacity is censored at the grid cap. Archive: `results/baseline_evidence_20261209T092245Z.zip`. |
 | `notebooks/03_distributed_gpu_experiments.ipynb` | Earlier local run printed `BLOCKER: fewer than 2 CUDA devices` and did not call torchrun. Not part of the Colab measurement target. |
-| `notebooks/04_results_and_decision_guide.ipynb` | Earlier local run found 0 measured JSONL rows and refused measured plots. |
+| `notebooks/04_results_and_decision_guide.ipynb` | Local reload of the T4 ZIP on 2026-12-09. Plotted 100 successful rows. Status file: `reports/generated/decision_guide_status.md`. No method was selected. |
 
 ## Phase 1 technical review before Colab
 
@@ -93,7 +93,7 @@ Colab changes made after that review:
 
 No distributed GPU benchmark was started.
 
-Pending on Colab: the actual dtype, SDPA backend, synchronized timings, peak allocated memory, peak reserved memory, and the capacity line for this runtime's GPU. Pending on the server: every distributed method, both topologies, overlap traces, and the multi-GPU capacity search.
+Colab notebook 02 recorded FP16, the memory-efficient SDPA backend, synchronized timings, peak allocated memory, peak reserved memory, and a censored capacity at 16384 on a Tesla T4. Pending on the server: every distributed method, both topologies, overlap traces, and the multi-GPU capacity search.
 
 ## Later phases
 

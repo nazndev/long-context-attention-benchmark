@@ -225,6 +225,9 @@ def _base_record(config: dict, support: dict, sequence_length: int, phase: str, 
             "gpu_free_mib": (hardware.get("gpu_free_mib") or [None])[0],
             "torch_version": hardware.get("torch_version"),
             "torch_cuda_build": hardware.get("torch_cuda_build"),
+            "cuda_runtime_version": hardware.get("cuda_runtime_version"),
+            "cuda_driver_version": hardware.get("cuda_driver_version"),
+            "nccl_version": hardware.get("nccl_version"),
         }
     )
     return record

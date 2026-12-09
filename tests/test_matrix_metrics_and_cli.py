@@ -1,5 +1,6 @@
 import json
 import os
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -16,7 +17,7 @@ from spbench.inputs import generate_bshd
 from spbench.metrics import global_tokens_per_second, overlap_fraction, scaling_efficiency
 from spbench.plots import plot_analytical_causal_imbalance, plot_throughput
 from spbench.profiling import build_nsys_command, overlap_from_device_intervals
-from spbench.schema import empty_record, read_jsonl, write_jsonl
+from spbench.schema import PROVENANCE_FIELDS, empty_record, read_jsonl, validate_record, write_jsonl
 from spbench.errors import InvalidConfiguration, PlotDataError
 from spbench.sweep import main as sweep_main
 
@@ -67,6 +68,15 @@ def test_schema_round_trip_keeps_nulls(tmp_path: Path):
     loaded = read_jsonl(path)
     assert loaded[0]["step_seconds"] is None
     assert loaded[0]["overlap_fraction"] is None
+
+
+def test_schema_v2_accepts_rows_written_before_optional_provenance_fields():
+    record = empty_record()
+    record.update({"run_id": "older-v2", "status": "blocked", "method": "ring", "error_reason": "no cuda"})
+    for field in PROVENANCE_FIELDS:
+        record.pop(field)
+
+    validate_record(record, allow_legacy=False)
 
 
 def test_dry_run_rejects_invalid_degree_and_alignment():
@@ -165,6 +175,8 @@ def test_throughput_plot_accepts_baseline_rows_without_topology(tmp_path: Path):
             "phase": ["forward", "forward"],
             "global_sequence_length": [1024, 2048],
             "global_tokens_per_second": [100.0, 80.0],
+            "dependency_versions": [{"torch": "2.6.0"}, {"torch": "2.6.0"}],
+            "upstream_commits": [{"ring": "abc"}, {"ring": "abc"}],
         }
     )
     path = tmp_path / "results" / "figures" / "measured" / "single_gpu_throughput_forward.png"
@@ -230,8 +242,21 @@ def test_nsys_command_names_child_cuda_and_nccl_traces():
 
 
 def test_gloo_smoke_starts_and_returns():
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        rendezvous_port = listener.getsockname()[1]
     completed = subprocess.run(
-        [sys.executable, "-m", "torch.distributed.run", "--standalone", "--nproc-per-node=2", "-m", "spbench.distributed_smoke"],
+        [
+            sys.executable,
+            "-m",
+            "torch.distributed.run",
+            "--nnodes=1",
+            "--nproc-per-node=2",
+            "--master-addr=127.0.0.1",
+            f"--master-port={rendezvous_port}",
+            "-m",
+            "spbench.distributed_smoke",
+        ],
         check=False,
         capture_output=True,
         text=True,

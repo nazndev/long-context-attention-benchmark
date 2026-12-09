@@ -10,6 +10,7 @@ import pytest
 import torch
 
 from spbench import baseline, hardware
+from spbench import distributed_repeats
 from spbench.adapters.distflashattn import DistFlashAttnAdapter
 from spbench.dependencies import (
     LICENSE_APPROVAL_ENV,
@@ -87,6 +88,24 @@ def test_hardware_detection_handles_unavailable_cuda(monkeypatch):
     assert detected["cuda_available"] is False
     assert detected["bf16_native_hardware_by_device"] == []
     assert detected["bf16_pytorch_supported_by_device"] == []
+
+
+def test_hardware_detection_records_runtime_driver_and_nccl_provenance(monkeypatch):
+    fake_torch = _mock_torch(available=True)
+    fake_torch.cuda.runtime_version = lambda: 12040
+    fake_torch.cuda.nccl = types.SimpleNamespace(version=lambda: (2, 20, 5))
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    monkeypatch.setattr(
+        hardware,
+        "_run",
+        lambda command: "555.42.02" if "--query-gpu=driver_version" in command else None,
+    )
+
+    detected = hardware.detect_hardware()
+
+    assert detected["cuda_runtime_version"] == "12040"
+    assert detected["cuda_driver_version"] == "555.42.02"
+    assert detected["nccl_version"] == "2.20.5"
 
 
 def test_t4_selects_fp16_even_if_pytorch_reports_bf16_operations(monkeypatch):
@@ -370,6 +389,258 @@ def test_repetition_summary_keeps_runs_distinct_and_reports_variability():
     assert summaries[0]["variability_basis"] == "independent_repeats"
     assert summaries[0]["global_tokens_per_second"] == pytest.approx(2304.0)
     assert summaries[0]["throughput_cv_across_repeats"] > 0
+
+
+@pytest.mark.parametrize("case", ["missing_metadata", "duplicate_index", "missing_index"])
+def test_schema_v2_summary_withholds_incomplete_iteration_sets(case):
+    rows = [
+        _measured_row(run_id="incomplete", repeat=0, iteration=0, step=0.2),
+        _measured_row(run_id="incomplete", repeat=0, iteration=1, step=0.3),
+    ]
+    if case == "missing_metadata":
+        rows[0]["measured_iterations"] = None
+    elif case == "duplicate_index":
+        rows[1]["iteration"] = 0
+    else:
+        rows.pop()
+
+    summaries, withheld = summarize_result_rows(rows)
+
+    assert summaries == []
+    assert len(withheld) == len(rows)
+
+
+@pytest.mark.parametrize("field", ["phase", "repeat"])
+def test_schema_v2_summary_withholds_mixed_phase_or_repeat(field):
+    rows = [
+        _measured_row(run_id="mixed", repeat=0, iteration=0, step=0.2),
+        _measured_row(run_id="mixed", repeat=0, iteration=1, step=0.3),
+    ]
+    rows[1][field] = "forward_backward" if field == "phase" else 1
+
+    summaries, withheld = summarize_result_rows(rows)
+
+    assert summaries == []
+    assert len(withheld) == 2
+
+
+def test_legacy_rows_are_summarized_separately_and_labeled():
+    legacy = _measured_row(run_id="legacy-run", repeat=0, iteration=0, step=0.2)
+    legacy["schema_version"] = 1
+    legacy["measured_iterations"] = None
+
+    summaries, withheld = summarize_result_rows([legacy])
+
+    assert withheld == []
+    assert summaries[0]["summary_validation"] == "legacy_unvalidated"
+
+
+def test_schema_v2_missing_iteration_kind_is_withheld():
+    row = _measured_row(run_id="missing-kind", repeat=0, iteration=0, step=0.2)
+    row["iteration_kind"] = None
+
+    summaries, withheld = summarize_result_rows([row])
+
+    assert summaries == []
+    assert len(withheld) == 1
+
+
+def test_schema_v2_sdpa_summary_requires_verified_backend_metadata():
+    row = _measured_row(run_id="unverified-sdpa", repeat=0, iteration=0, step=0.2)
+    row["sdpa_backend_verification"] = None
+
+    summaries, withheld = summarize_result_rows([row])
+
+    assert summaries == []
+    assert len(withheld) == 1
+
+
+@pytest.mark.parametrize("field", ["gpu_model", "torch_version", "config_sha256"])
+def test_schema_v2_summary_withholds_mixed_configuration_or_provenance(field):
+    rows = [
+        _measured_row(run_id="mixed-provenance", repeat=0, iteration=0, step=0.2),
+        _measured_row(run_id="mixed-provenance", repeat=0, iteration=1, step=0.3),
+    ]
+    rows[0][field] = "revision-a"
+    rows[1][field] = "revision-b"
+
+    summaries, withheld = summarize_result_rows(rows)
+
+    assert summaries == []
+    assert len(withheld) == 2
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "torch_version",
+        "torch_cuda_build",
+        "nccl_version",
+        "cuda_driver_version",
+        "cuda_runtime_version",
+        "dependency_versions",
+        "upstream_commits",
+        "source_tree_sha256",
+        "config_sha256",
+    ],
+)
+def test_summary_comparison_separates_runtime_and_dependency_provenance(field):
+    rows = [
+        _measured_row(run_id=f"provenance-{repeat}", repeat=repeat, iteration=0, step=0.2)
+        for repeat in range(2)
+    ]
+    for index, row in enumerate(rows):
+        row["measured_iterations"] = 1
+        row[field] = (
+            {"dependency": f"v{index}"}
+            if field in {"dependency_versions", "upstream_commits"}
+            else f"revision-{index}"
+        )
+
+    summaries, withheld = summarize_result_rows(rows)
+
+    assert withheld == []
+    assert len(summaries) == 2
+    assert all(summary["repeat_count"] == 1 for summary in summaries)
+
+
+@pytest.mark.parametrize(
+    ("world_size", "ranks"),
+    [(2, [0, 0]), (2, [0]), (0, [0]), (2, [0, 2])],
+)
+def test_rank_aggregation_withholds_duplicate_missing_or_invalid_ranks(world_size, ranks):
+    rows = [
+        _measured_row(
+            run_id="malformed-ranks",
+            repeat=0,
+            iteration=0,
+            step=0.2,
+            rank=rank,
+            world_size=world_size,
+        )
+        for rank in ranks
+    ]
+
+    aggregated, withheld = aggregate_rank_records(rows)
+
+    assert aggregated == []
+    assert len(withheld) == len(rows)
+
+
+@pytest.mark.parametrize("field", ["phase", "repeat"])
+def test_rank_group_identity_keeps_mixed_phase_and_repeat_separate(field):
+    rows = [
+        _measured_row(run_id="mixed-rank-identity", repeat=0, iteration=0, step=0.2, rank=rank, world_size=2)
+        for rank in range(2)
+    ]
+    rows[1][field] = "forward_backward" if field == "phase" else 1
+
+    aggregated, withheld = aggregate_rank_records(rows)
+
+    assert aggregated == []
+    assert len(withheld) == 2
+
+
+@pytest.mark.parametrize("field", ["torch_version", "cuda_driver_version", "source_tree_sha256"])
+def test_rank_aggregation_withholds_inconsistent_software_provenance(field):
+    rows = [
+        _measured_row(run_id="mixed-runtime", repeat=0, iteration=0, step=0.2, rank=rank, world_size=2)
+        for rank in range(2)
+    ]
+    rows[0][field] = "version-a"
+    rows[1][field] = "version-b"
+
+    aggregated, withheld = aggregate_rank_records(rows)
+
+    assert aggregated == []
+    assert len(withheld) == 2
+
+
+def test_summary_excludes_incomplete_distributed_repetition():
+    rows = [
+        _measured_row(
+            run_id="complete-repeat",
+            repeat=0,
+            iteration=0,
+            step=0.2,
+            rank=rank,
+            world_size=2,
+        )
+        for rank in range(2)
+    ]
+    incomplete = _measured_row(
+        run_id="incomplete-repeat",
+        repeat=1,
+        iteration=0,
+        step=0.2,
+        rank=0,
+        world_size=2,
+    )
+    rows.append(incomplete)
+    for row in rows:
+        row["measured_iterations"] = 1
+
+    summaries, withheld = summarize_result_rows(rows)
+
+    assert len(summaries) == 1
+    assert summaries[0]["repeat_count"] == 1
+    assert summaries[0]["run_ids"] == ["complete-repeat"]
+    assert len(withheld) == 1
+
+
+def test_distributed_repetitions_run_sequentially_and_keep_success_after_failure(tmp_path, monkeypatch):
+    config = {"independent_repeats": 2, "process_group_timeout_seconds": 30}
+    monkeypatch.setattr(distributed_repeats, "load_config", lambda _path: config)
+    calls = []
+
+    def run_worker(command, **_kwargs):
+        run_id = command[command.index("--run-id") + 1]
+        repeat = int(command[command.index("--repeat-index") + 1])
+        output = Path(command[command.index("--output") + 1])
+        calls.append(repeat)
+        for rank in range(2):
+            rows = [
+                _measured_row(
+                    run_id=run_id,
+                    repeat=repeat,
+                    iteration=iteration,
+                    step=0.2,
+                    rank=rank,
+                    world_size=2,
+                )
+                for iteration in range(2)
+            ]
+            write_jsonl(
+                output.with_name(f"{output.stem}.rank{rank}{output.suffix}"),
+                rows,
+            )
+        return types.SimpleNamespace(
+            returncode=1 if repeat == 0 else 0,
+            stderr="mock launcher failure" if repeat == 0 else "",
+            stdout="",
+        )
+
+    monkeypatch.setattr(distributed_repeats.subprocess, "run", run_worker)
+    args = types.SimpleNamespace(
+        config="mock-config.yaml",
+        nproc_per_node=2,
+        output_dir=str(tmp_path),
+        method="ring",
+        seq_len=1024,
+        phase="forward",
+        variant="basic",
+        ulysses_degree=None,
+        ring_degree=None,
+        placement="ulysses_low",
+    )
+
+    manifest = distributed_repeats.run_repetitions(args)
+
+    assert calls == [0, 1]
+    assert [run["status"] for run in manifest["runs"]] == ["failed", "success"]
+    assert manifest["runs"][0]["run_id"] != manifest["runs"][1]["run_id"]
+    assert len(manifest["run_summaries"]) == 1
+    assert manifest["run_summaries"][0]["run_ids"] == [manifest["runs"][1]["run_id"]]
 
 
 def test_baseline_sweep_runs_configured_repeats_and_preserves_oom(tmp_path, monkeypatch):

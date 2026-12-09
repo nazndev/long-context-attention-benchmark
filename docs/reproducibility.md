@@ -64,6 +64,21 @@ torchrun --standalone --nproc-per-node=2 -m spbench.benchmark \
   --method ring --seq-len 4096 --phase forward_backward
 ```
 
+For sequential single-node independent repetitions, use the orchestration command below. It reads
+`independent_repeats` from the configuration, assigns each run a distinct ID shared by its ranks,
+waits for one `torchrun` attempt to finish before launching the next, and withholds failed or
+incomplete repetitions:
+
+```bash
+python -m spbench.distributed_repeats --nproc-per-node=2 \
+  --method ring --seq-len 4096 --phase forward_backward
+```
+
+This orchestrator intentionally supports one node only. It does not start multiple nodes or assume
+SSH, a shared filesystem, or a rendezvous service. For a multi-node experiment, the existing
+`torchrun --nnodes=2` command remains a supported single-run interface; independent multi-node
+repetition scheduling must be coordinated by the approved server environment.
+
 Profiling, only after a timed configuration has succeeded, and only with `nsys profile --help` checked on that machine:
 
 ```bash
@@ -84,4 +99,5 @@ The trace file must be unique per host. Profiling runs are not the timing runs.
 - A shorter successful length is not reported as the hardware maximum. See `spbench.capacity`.
 - Baseline warmup iterations and independent subprocess repetitions have distinct labels; each repetition gets a unique run ID. Summaries report per-run median/p95 and variability without pooling GPU models, dtypes, phases, or backends.
 - Distributed summaries require one successful row per rank for every iteration and use the maximum rank step time and maximum per-GPU peak memory. Incomplete rank groups and runs with a failure/OOM are withheld.
+- Comparison identity includes GPU model/architecture, PyTorch and CUDA build/runtime, driver/NCCL versions when available, dependency versions, upstream commits, source-tree and configuration hashes, dtype, and verified SDPA backend metadata.
 - The saved historical T4 output predates backend verification and warns that memory-efficient SDPA was disabled. Its measurements remain historical evidence, but its exact backend is unverified.

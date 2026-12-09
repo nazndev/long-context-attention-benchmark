@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -83,13 +85,20 @@ def _comparison_columns(frame: pd.DataFrame) -> list[str]:
             "method",
             "variant",
             "dtype",
+            "selected_benchmark_dtype",
             "gpu_model",
+            "gpu_memory_mib",
             "gpu_architecture",
+            "compute_capability",
+            "bf16_native_hardware",
+            "bf16_pytorch_supported",
             "sdpa_backend",
             "sdpa_backend_verification",
+            "sdpa_backend_operator",
             "topology",
             "nodes",
             "world_size",
+            "verified_transport",
             "ulysses_degree",
             "ring_degree",
             "placement",
@@ -101,9 +110,32 @@ def _comparison_columns(frame: pd.DataFrame) -> list[str]:
             "seed",
             "git_commit",
             "source_tree_sha256",
+            "config_sha256",
+            "dependency_versions",
+            "torch_version",
+            "torch_cuda_build",
+            "cuda_runtime_version",
+            "cuda_driver_version",
+            "nccl_version",
+            "upstream_commits",
+            "environment_id",
         )
         if name in frame.columns
     ]
+
+
+def _groupable_frame(frame: pd.DataFrame) -> pd.DataFrame:
+    result = frame.copy()
+    for name in ("dependency_versions", "upstream_commits"):
+        if name in result.columns:
+            result[name] = result[name].map(
+                lambda value: hashlib.sha256(
+                    json.dumps(value, sort_keys=True).encode()
+                ).hexdigest()
+                if isinstance(value, (dict, list))
+                else value
+            )
+    return result
 
 
 def _group_label(key) -> str:
@@ -121,8 +153,9 @@ def plot_throughput(frame: pd.DataFrame, path: str | Path) -> dict[str, int]:
     summary, withheld = _plot_data(frame, destination)
     figure, axis = plt.subplots(figsize=(8, 4.5))
     if not summary.empty:
-        columns = _comparison_columns(summary)
-        groups = summary.groupby(columns, dropna=False) if columns else [(("single_gpu_sdpa",), summary)]
+        groupable = _groupable_frame(summary)
+        columns = _comparison_columns(groupable)
+        groups = groupable.groupby(columns, dropna=False) if columns else [(("single_gpu_sdpa",), groupable)]
         for key, group in groups:
             ordered = group.sort_values("global_sequence_length")
             label = _group_label(key)
@@ -160,8 +193,9 @@ def plot_memory(frame: pd.DataFrame, path: str | Path) -> dict[str, int]:
         summary = summary.loc[~missing_memory].copy()
     figure, axis = plt.subplots(figsize=(8, 4.5))
     if not summary.empty:
-        columns = _comparison_columns(summary)
-        groups = summary.groupby(columns, dropna=False) if columns else [(("single_gpu_sdpa",), summary)]
+        groupable = _groupable_frame(summary)
+        columns = _comparison_columns(groupable)
+        groups = groupable.groupby(columns, dropna=False) if columns else [(("single_gpu_sdpa",), groupable)]
         for key, group in groups:
             ordered = group.sort_values("global_sequence_length")
             label = _group_label(key)
@@ -211,8 +245,9 @@ def plot_strong_scaling(frame: pd.DataFrame, path: str | Path) -> dict[str, int]
         summary = summary.loc[~missing_efficiency].copy()
     figure, axis = plt.subplots(figsize=(8, 4.5))
     if not summary.empty and "scaling_efficiency" in summary.columns:
-        columns = [name for name in _comparison_columns(summary) if name != "world_size"]
-        for key, group in summary.groupby(columns, dropna=False):
+        groupable = _groupable_frame(summary)
+        columns = [name for name in _comparison_columns(groupable) if name != "world_size"]
+        for key, group in groupable.groupby(columns, dropna=False):
             ordered = group.sort_values("world_size")
             axis.plot(ordered["world_size"], ordered["scaling_efficiency"], marker="o", label=_group_label(key))
     axis.set_xlabel("GPU count")

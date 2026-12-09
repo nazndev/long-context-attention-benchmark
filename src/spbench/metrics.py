@@ -42,13 +42,119 @@ def _coefficient_of_variation(values: list[float]) -> float | None:
 
 
 def _rank_group_key(record: dict[str, Any], index: int) -> tuple[Any, ...]:
-    if record.get("run_id") is None or record.get("world_size") is None or record.get("iteration") is None:
+    if record.get("run_id") is None:
         return ("unaggregated", index)
     return (
         record.get("run_id"),
+        record.get("phase"),
+        record.get("repeat"),
         record.get("iteration_kind"),
         record.get("iteration"),
     )
+
+
+_RANK_CONSISTENCY_FIELDS = (
+    "schema_version",
+    "method",
+    "variant",
+    "topology",
+    "nodes",
+    "world_size",
+    "verified_transport",
+    "global_sequence_length",
+    "phase",
+    "dtype",
+    "selected_benchmark_dtype",
+    "bf16_native_hardware",
+    "bf16_pytorch_supported",
+    "sdpa_backend",
+    "sdpa_backend_verification",
+    "sdpa_backend_operator",
+    "sdpa_backend_fallback",
+    "ulysses_degree",
+    "ring_degree",
+    "placement",
+    "batch_size",
+    "heads",
+    "head_dim",
+    "causal",
+    "seed",
+    "repeat",
+    "iteration_kind",
+    "iteration",
+    "warmup_iterations",
+    "measured_iterations",
+    "git_commit",
+    "upstream_commits",
+    "source_tree_sha256",
+    "config_sha256",
+    "dependency_versions",
+    "torch_version",
+    "torch_cuda_build",
+    "cuda_runtime_version",
+    "cuda_driver_version",
+    "nccl_version",
+    "gpu_model",
+    "gpu_architecture",
+    "compute_capability",
+    "gpu_memory_mib",
+    "environment_id",
+)
+
+
+_COMPARISON_FIELDS = (
+    "method",
+    "variant",
+    "dtype",
+    "selected_benchmark_dtype",
+    "gpu_model",
+    "gpu_memory_mib",
+    "gpu_architecture",
+    "compute_capability",
+    "topology",
+    "nodes",
+    "world_size",
+    "verified_transport",
+    "phase",
+    "global_sequence_length",
+    "sdpa_backend",
+    "sdpa_backend_verification",
+    "sdpa_backend_operator",
+    "sdpa_backend_fallback",
+    "ulysses_degree",
+    "ring_degree",
+    "placement",
+    "batch_size",
+    "heads",
+    "head_dim",
+    "causal",
+    "seed",
+    "git_commit",
+    "upstream_commits",
+    "source_tree_sha256",
+    "config_sha256",
+    "dependency_versions",
+    "torch_version",
+    "torch_cuda_build",
+    "cuda_runtime_version",
+    "cuda_driver_version",
+    "nccl_version",
+    "bf16_native_hardware",
+    "bf16_pytorch_supported",
+    "environment_id",
+)
+
+
+def _freeze(value: Any) -> Any:
+    if isinstance(value, dict):
+        return tuple(sorted((key, _freeze(item)) for key, item in value.items()))
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze(item) for item in value)
+    return value
+
+
+def _valid_integer(value: Any, *, minimum: int = 0) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= minimum
 
 
 def aggregate_rank_records(
@@ -66,50 +172,36 @@ def aggregate_rank_records(
         first = group[0]
         world_size_value = first.get("world_size")
         if world_size_value is None:
+            if first.get("schema_version") == 2 and first.get("status") == "success":
+                withheld.extend(group)
+                continue
             row = dict(first)
             row["rank"] = None
             row["rank_aggregation"] = "single_record"
             row["rank_count"] = 1
             aggregated.append(row)
             continue
-        world_size = int(world_size_value)
+        if not _valid_integer(world_size_value, minimum=1):
+            withheld.extend(group)
+            continue
+        world_size = world_size_value
+        if world_size != len(group):
+            withheld.extend(group)
+            continue
         rank_values = [record.get("rank") for record in group]
-        ranks_valid = all(isinstance(rank, int) for rank in rank_values)
-        ranks = [int(rank) for rank in rank_values if isinstance(rank, int)]
+        ranks_valid = all(_valid_integer(rank) for rank in rank_values)
+        ranks = [rank for rank in rank_values if _valid_integer(rank)]
         expected_ranks = list(range(world_size))
-        consistent_fields = (
-            "method",
-            "variant",
-            "topology",
-            "nodes",
-            "world_size",
-            "global_sequence_length",
-            "phase",
-            "dtype",
-            "gpu_model",
-            "gpu_architecture",
-            "sdpa_backend",
-            "ulysses_degree",
-            "ring_degree",
-            "placement",
-            "batch_size",
-            "heads",
-            "head_dim",
-            "causal",
-            "seed",
-            "git_commit",
-            "upstream_commits",
-            "repeat",
-            "iteration_kind",
-            "iteration",
-        )
         consistent = all(
-            all(record.get(field) == first.get(field) for field in consistent_fields)
+            all(
+                _freeze(record.get(field)) == _freeze(first.get(field))
+                for field in _RANK_CONSISTENCY_FIELDS
+            )
             for record in group[1:]
         )
         if (
-            len(group) != world_size
-            or not ranks_valid
+            not ranks_valid
+            or len(set(ranks)) != len(ranks)
             or sorted(ranks) != expected_ranks
             or any(record.get("status") != "success" for record in group)
             or any(record.get("step_seconds") is None for record in group)
@@ -144,7 +236,7 @@ def aggregate_rank_records(
 def summarize_result_rows(
     records: list[dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Summarize measured iterations without pooling runs or mismatched hardware."""
+    """Summarize complete measured runs; schema-v1 rows remain explicitly legacy."""
 
     rank_rows, rank_withheld = aggregate_rank_records(records)
     failed_runs = {
@@ -152,8 +244,9 @@ def summarize_result_rows(
         for record in records
         if record.get("run_id") is not None and record.get("status") != "success"
     }
-    grouped: dict[tuple[Any, ...], list[dict[str, Any]]] = defaultdict(list)
     withheld = list(rank_withheld)
+    rows_by_run: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    unidentified: list[dict[str, Any]] = []
     for index, row in enumerate(rank_rows):
         if row.get("status") != "success":
             withheld.append(row)
@@ -161,59 +254,83 @@ def summarize_result_rows(
         if row.get("run_id") in failed_runs:
             withheld.append(row)
             continue
-        if row.get("iteration_kind") not in (None, "measured"):
+        if row.get("iteration_kind") == "warmup":
             continue
-        backend = row.get("sdpa_backend")
-        if row.get("method") == "single_gpu_sdpa" and not backend:
-            backend = "unverified_legacy"
-        key = (
-            row.get("method"),
-            row.get("variant"),
-            row.get("dtype"),
-            row.get("gpu_model"),
-            row.get("gpu_architecture"),
-            row.get("topology"),
-            row.get("nodes"),
-            row.get("world_size"),
-            row.get("phase"),
-            row.get("global_sequence_length"),
-            backend,
-            row.get("sdpa_backend_verification") or (
-                "legacy_unverified" if backend == "unverified_legacy" else None
-            ),
-            row.get("ulysses_degree"),
-            row.get("ring_degree"),
-            row.get("placement"),
-            row.get("batch_size"),
-            row.get("heads"),
-            row.get("head_dim"),
-            row.get("causal"),
-            row.get("seed"),
-            row.get("git_commit"),
-            tuple(sorted((row.get("upstream_commits") or {}).items()))
-            if isinstance(row.get("upstream_commits"), dict)
-            else row.get("upstream_commits"),
-            row.get("source_tree_sha256"),
-        )
-        run_id = row.get("run_id") or f"unidentified-run-{index}"
-        grouped[key + (run_id,)].append(row)
+        if row.get("schema_version") == 2 and row.get("iteration_kind") != "measured":
+            withheld.append(row)
+            continue
+        if row.get("schema_version") != 2 and row.get("iteration_kind") not in (None, "measured"):
+            continue
+        run_id = row.get("run_id")
+        if run_id is None:
+            unidentified.append(row)
+        else:
+            rows_by_run[str(run_id)].append(row)
 
     runs_by_configuration: dict[tuple[Any, ...], list[dict[str, Any]]] = defaultdict(list)
-    for key_and_run, run_rows in grouped.items():
-        key, run_id = key_and_run[:-1], key_and_run[-1]
-        expected = {
-            int(row["measured_iterations"])
-            for row in run_rows
-            if row.get("measured_iterations") is not None
-        }
-        iterations = [row.get("iteration") for row in run_rows if row.get("iteration") is not None]
-        if expected and (
-            len(expected) != 1
-            or len(iterations) != next(iter(expected))
-            or sorted(int(value) for value in iterations) != list(range(next(iter(expected))))
-        ):
+    run_groups = list(rows_by_run.items()) + [
+        (f"unidentified-run-{index}", [row]) for index, row in enumerate(unidentified)
+    ]
+    for run_id, run_rows in run_groups:
+        run_id = run_rows[0].get("run_id") or run_id
+        versions = {1 if row.get("schema_version") is None else row.get("schema_version") for row in run_rows}
+        if len(versions) != 1 or next(iter(versions)) not in {1, 2}:
             withheld.extend(run_rows)
             continue
+        schema_version = next(iter(versions))
+        if schema_version == 2:
+            expected_values = [row.get("measured_iterations") for row in run_rows]
+            iterations = [row.get("iteration") for row in run_rows]
+            phase_repeat_config = {
+                tuple(_freeze(row.get(field)) for field in (*_COMPARISON_FIELDS, "repeat", "warmup_iterations", "measured_iterations"))
+                for row in run_rows
+            }
+            sdpa_metadata_valid = all(
+                row.get("method") != "single_gpu_sdpa"
+                or (
+                    bool(row.get("sdpa_backend"))
+                    and row.get("sdpa_backend_verification") == "aten_dispatch_operator"
+                    and bool(row.get("sdpa_backend_operator"))
+                )
+                for row in run_rows
+            )
+            if (
+                not isinstance(run_rows[0].get("run_id"), str)
+                or not run_rows[0].get("run_id")
+                or not _valid_integer(run_rows[0].get("repeat"))
+                or not expected_values
+                or any(not _valid_integer(value, minimum=1) for value in expected_values)
+                or len(set(expected_values)) != 1
+                or any(not _valid_integer(value) for value in iterations)
+                or len(set(iterations)) != len(iterations)
+                or len(iterations) != expected_values[0]
+                or any(value >= expected_values[0] for value in iterations)
+                or len(phase_repeat_config) != 1
+                or not sdpa_metadata_valid
+            ):
+                withheld.extend(run_rows)
+                continue
+        else:
+            # Legacy rows lack the v2 completeness contract; retain but label them.
+            phase_repeat_config = {
+                tuple(_freeze(row.get(field)) for field in _COMPARISON_FIELDS)
+                for row in run_rows
+            }
+            if len(phase_repeat_config) != 1:
+                withheld.extend(run_rows)
+                continue
+
+        representative = run_rows[0]
+        backend = representative.get("sdpa_backend")
+        if schema_version == 1 and representative.get("method") == "single_gpu_sdpa" and not backend:
+            backend = "unverified_legacy"
+        key = tuple(_freeze(representative.get(field)) for field in _COMPARISON_FIELDS)
+        key += (
+            backend,
+            representative.get("sdpa_backend_verification")
+            or ("legacy_unverified" if backend == "unverified_legacy" else None),
+            schema_version,
+        )
         throughputs = [
             float(row["global_tokens_per_second"])
             for row in run_rows
@@ -230,7 +347,8 @@ def summarize_result_rows(
         runs_by_configuration[key].append(
             {
                 "run_id": run_id,
-                "repeat": run_rows[0].get("repeat"),
+                "repeat": representative.get("repeat"),
+                "schema_version": schema_version,
                 "throughput_median": median(throughputs),
                 "throughput_p95": p95(throughputs),
                 "throughput_q25": percentile(throughputs, 0.25),
@@ -259,8 +377,13 @@ def summarize_result_rows(
             if run["step_median"] is not None
         ]
         representative = dict(run_summaries[0]["rows"][0])
-        representative["sdpa_backend"] = key[10]
-        representative["sdpa_backend_verification"] = key[11]
+        backend = representative.get("sdpa_backend")
+        backend_verification = representative.get("sdpa_backend_verification")
+        if run_summaries[0]["schema_version"] == 1 and representative.get("method") == "single_gpu_sdpa" and not backend:
+            backend = "unverified_legacy"
+            backend_verification = "legacy_unverified"
+        representative["sdpa_backend"] = backend
+        representative["sdpa_backend_verification"] = backend_verification
         allocated_values = [
             float(run["allocated"]) for run in run_summaries if run["allocated"] is not None
         ]
@@ -297,6 +420,9 @@ def summarize_result_rows(
                     "independent_repeats"
                     if len(run_summaries) > 1
                     else "within_run_iterations_single_repeat"
+                ),
+                "summary_validation": (
+                    "schema_v2_complete" if run_summaries[0]["schema_version"] == 2 else "legacy_unvalidated"
                 ),
             }
         )

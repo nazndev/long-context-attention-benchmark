@@ -64,4 +64,10 @@ bash scripts/run_single_node.sh
 
 `run_single_node.sh` exits 2 when `nvidia-smi` is missing. The two-node script also requires `MASTER_ADDR`, `MASTER_PORT`, `NODE_RANK`, and `NCCL_SOCKET_IFNAME`.
 
+For configured independent repetitions on one node, use
+`python -m spbench.distributed_repeats --nproc-per-node=2 --method ring --seq-len 4096 --phase forward_backward`.
+The command runs repetitions sequentially and records failed or incomplete attempts without including
+them in successful summaries. Multi-node repetitions are not orchestrated; the existing direct
+`torchrun --nnodes=2` command remains available for a single run.
+
 Details, licenses, and the commit pins are in `docs/upstream_audit.md` and `docs/reproducibility.md`.

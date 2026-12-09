@@ -72,6 +72,19 @@ OPTIONAL_FIELDS: tuple[str, ...] = (
     "rank_count",
 )
 
+PROVENANCE_FIELDS: tuple[str, ...] = (
+    "source_tree_sha256",
+    "config_sha256",
+    "dependency_versions",
+    "compute_capability",
+    "gpu_architecture",
+    "torch_version",
+    "torch_cuda_build",
+    "cuda_runtime_version",
+    "cuda_driver_version",
+    "nccl_version",
+)
+
 MEASUREMENT_FIELDS: tuple[str, ...] = (
     "step_seconds",
     "max_rank_step_seconds",
@@ -90,6 +103,7 @@ MEASUREMENT_FIELDS: tuple[str, ...] = (
 def empty_record() -> dict[str, Any]:
     record = {field: None for field in REQUIRED_FIELDS}
     record.update({field: None for field in OPTIONAL_FIELDS})
+    record.update({field: None for field in PROVENANCE_FIELDS})
     record["schema_version"] = SCHEMA_VERSION
     return record
 
@@ -137,6 +151,25 @@ def validate_record(record: dict[str, Any], *, allow_legacy: bool = True) -> Non
         ):
             raise InvalidConfiguration("warmup rows may not carry measured throughput or memory")
         if record.get("iteration_kind") == "measured":
+            expected_iterations = record.get("measured_iterations")
+            iteration = record.get("iteration")
+            repeat = record.get("repeat")
+            if (
+                not isinstance(expected_iterations, int)
+                or isinstance(expected_iterations, bool)
+                or expected_iterations < 1
+            ):
+                raise InvalidConfiguration("measured rows must declare a positive measured_iterations count")
+            if (
+                not isinstance(iteration, int)
+                or isinstance(iteration, bool)
+                or not 0 <= iteration < expected_iterations
+            ):
+                raise InvalidConfiguration("measured rows must use an iteration index in the declared range")
+            if not isinstance(repeat, int) or isinstance(repeat, bool) or repeat < 0:
+                raise InvalidConfiguration("measured rows must declare a non-negative repeat index")
+            if not record.get("run_id"):
+                raise InvalidConfiguration("measured rows must declare a run_id")
             seconds = record.get("max_rank_step_seconds")
             if seconds is None and int(record.get("world_size") or 1) == 1:
                 seconds = record.get("step_seconds")

@@ -13,7 +13,8 @@ from spbench.adapters import ADAPTERS
 from spbench.cases import Case, validate_case
 from spbench.config import load_config
 from spbench.errors import BenchmarkError, UnavailableBackend
-from spbench.hardware import detect_hardware, native_bf16_capable
+from spbench.hardware import architecture_name, detect_hardware, native_bf16_capable
+from spbench.provenance import provenance
 from spbench.schema import empty_record, write_jsonl
 from spbench.upstream import upstream_commit_map
 
@@ -27,12 +28,12 @@ def _git_commit() -> str | None:
         return None
 
 
-def blocked_record(case: Case, reason: str) -> dict:
+def blocked_record(case: Case, reason: str, repeat: int = 0, run_id: str | None = None) -> dict:
     hardware = detect_hardware()
     record = empty_record()
     record.update(
         {
-            "run_id": str(uuid.uuid4()),
+            "run_id": run_id or str(uuid.uuid4()),
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "git_commit": _git_commit(),
             "upstream_commits": upstream_commit_map(),
@@ -59,7 +60,7 @@ def blocked_record(case: Case, reason: str) -> dict:
             "causal": case.causal,
             "phase": case.phase,
             "seed": 42,
-            "repeat": None,
+            "repeat": repeat,
             "iteration": None,
             "valid_causal_pairs": None,
             "origin": "blocker",
@@ -142,6 +143,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ring-degree", type=int, default=None)
     parser.add_argument("--placement", default="ulysses_low")
     parser.add_argument("--output", default=None)
+    parser.add_argument("--repeat-index", type=int, default=0)
+    parser.add_argument("--run-id", default=None)
     parser.add_argument("--timeout-seconds", type=int, default=180)
     args = parser.parse_args(argv)
     try:
@@ -155,7 +158,14 @@ def main(argv: list[str] | None = None) -> int:
             except Exception:
                 case = None
             if case is not None:
-                write_jsonl(Path(args.output), [blocked_record(case, str(exc))])
+                blocked = blocked_record(case, str(exc), args.repeat_index, args.run_id)
+                destination = Path(args.output)
+                if case.world_size > 1:
+                    rank = int(os.environ.get("RANK", "0"))
+                    destination = destination.with_name(
+                        f"{destination.stem}.rank{rank}{destination.suffix}"
+                    )
+                write_jsonl(destination, [blocked])
         return 2
     return run_worker(args, case)
 
@@ -212,6 +222,8 @@ def run_worker(args, case: Case) -> int:
     from spbench.work_model import pairs_for_query_positions
 
     config = load_config(args.config)
+    identity = provenance(args.config)
+    runtime = detect_hardware()
     warmup_iterations = int(config["warmup_iterations"])
     measured_iterations = int(config["measured_iterations"])
     seed = int(config["seed"])
@@ -269,7 +281,7 @@ def run_worker(args, case: Case) -> int:
             step_times.append(time.perf_counter() - started)
         allocated = torch.cuda.max_memory_allocated(device) / (1024 * 1024)
         reserved = torch.cuda.max_memory_reserved(device) / (1024 * 1024)
-        run_id_box = [str(uuid.uuid4()) if rank == 0 else ""]
+        run_id_box = [args.run_id or (str(uuid.uuid4()) if rank == 0 else "")]
         dist.broadcast_object_list(run_id_box, src=0)
         records = []
         valid_pairs = pairs_for_query_positions(positions)
@@ -282,9 +294,12 @@ def run_worker(args, case: Case) -> int:
                 {
                     "run_id": run_id_box[0],
                     "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-                    "git_commit": _git_commit(),
-                    "upstream_commits": upstream_commit_map(),
-                    "environment_id": detect_hardware().get("platform"),
+                    "git_commit": identity["git_commit"],
+                    "upstream_commits": identity["upstream_commits"],
+                    "source_tree_sha256": identity["source_tree_sha256"],
+                    "config_sha256": identity.get("config_sha256"),
+                    "dependency_versions": identity["dependency_versions"],
+                    "environment_id": runtime.get("platform"),
                     "method": case.method,
                     "variant": case.variant,
                     "status": "success",
@@ -294,7 +309,14 @@ def run_worker(args, case: Case) -> int:
                     "rank": rank,
                     "host_id": socket.gethostname(),
                     "gpu_model": torch.cuda.get_device_name(device),
+                    "gpu_architecture": architecture_name(props.major, props.minor),
+                    "compute_capability": f"{props.major}.{props.minor}",
                     "gpu_memory_mib": int(torch.cuda.get_device_properties(device).total_memory // (1024 * 1024)),
+                    "torch_version": torch.__version__,
+                    "torch_cuda_build": torch.version.cuda,
+                    "cuda_runtime_version": runtime.get("cuda_runtime_version"),
+                    "cuda_driver_version": runtime.get("cuda_driver_version"),
+                    "nccl_version": runtime.get("nccl_version"),
                     "verified_transport": None,
                     "ulysses_degree": case.ulysses_degree,
                     "ring_degree": case.ring_degree,
@@ -310,7 +332,7 @@ def run_worker(args, case: Case) -> int:
                     "causal": True,
                     "phase": case.phase,
                     "seed": seed,
-                    "repeat": 0,
+                    "repeat": args.repeat_index,
                     "iteration": iteration,
                     "iteration_kind": "measured",
                     "warmup_iterations": warmup_iterations,

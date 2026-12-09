@@ -52,6 +52,9 @@ def detect_hardware() -> dict[str, Any]:
         "system": platform.system(),
         "torch_version": None,
         "torch_cuda_build": None,
+        "cuda_runtime_version": None,
+        "cuda_driver_version": None,
+        "nccl_version": None,
         "cuda_available": False,
         "cuda_device_count": 0,
         "gpu_names": [],
@@ -79,6 +82,27 @@ def detect_hardware() -> dict[str, Any]:
         info["torch_cuda_build"] = torch.version.cuda
         info["cuda_available"] = bool(torch.cuda.is_available())
         if info["cuda_available"]:
+            runtime_version = getattr(torch.cuda, "runtime_version", None)
+            if callable(runtime_version):
+                try:
+                    value = runtime_version()
+                except (AttributeError, RuntimeError):
+                    value = None
+                if value is not None:
+                    info["cuda_runtime_version"] = str(value)
+            nccl = getattr(torch.cuda, "nccl", None)
+            nccl_version = getattr(nccl, "version", None)
+            if callable(nccl_version):
+                try:
+                    version = nccl_version()
+                except (AttributeError, RuntimeError):
+                    version = None
+                if version is not None:
+                    info["nccl_version"] = (
+                        ".".join(str(part) for part in version)
+                        if isinstance(version, tuple)
+                        else str(version)
+                    )
             info["cuda_device_count"] = int(torch.cuda.device_count())
             for index in range(info["cuda_device_count"]):
                 props = torch.cuda.get_device_properties(index)
@@ -104,6 +128,13 @@ def detect_hardware() -> dict[str, Any]:
         info["nccl_available"] = bool(nccl_probe()) if callable(nccl_probe) else False
     info["nvidia_smi"] = _run(["nvidia-smi", "-L"])
     info["nvidia_smi_topo"] = _run(["nvidia-smi", "topo", "-m"])
+    driver_versions = _run(
+        ["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"]
+    )
+    if driver_versions:
+        info["cuda_driver_version"] = ",".join(
+            sorted({version.strip() for version in driver_versions.splitlines() if version.strip()})
+        )
     if info["mps_available"] and not info["cuda_available"]:
         info["notes"].append(
             "An Apple GPU is visible through MPS. It is not an NVIDIA CUDA device and is not used for timed baselines."
@@ -127,6 +158,9 @@ def hypothetical_server_hardware() -> dict[str, Any]:
         "system": "Linux",
         "torch_version": None,
         "torch_cuda_build": None,
+        "cuda_runtime_version": None,
+        "cuda_driver_version": None,
+        "nccl_version": None,
         "cuda_available": True,
         "cuda_device_count": 8,
         "gpu_names": ["hypothetical-matched-nvidia-gpu"] * 8,

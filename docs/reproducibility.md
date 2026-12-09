@@ -74,10 +74,30 @@ python -m spbench.distributed_repeats --nproc-per-node=2 \
   --method ring --seq-len 4096 --phase forward_backward
 ```
 
+The orchestration timeout defaults to 3600 seconds per repetition and the process-cleanup grace
+period defaults to 5 seconds; override them with `--orchestration-timeout-seconds` and
+`--cleanup-grace-seconds`. On timeout, the runner signals the POSIX process group, reaps the
+launcher, and escalates to SIGKILL if needed. Partial rank JSONL files are preserved and reported
+with per-file parsing/validation errors. A repetition is successful only when every expected rank
+has exactly one matching output file and complete measured iterations; otherwise its attempt is
+failed or incomplete and is excluded from successful summaries. If process-tree cleanup cannot be
+confirmed, later repetitions are not launched.
+
 This orchestrator intentionally supports one node only. It does not start multiple nodes or assume
 SSH, a shared filesystem, or a rendezvous service. For a multi-node experiment, the existing
 `torchrun --nnodes=2` command remains a supported single-run interface; independent multi-node
 repetition scheduling must be coordinated by the approved server environment.
+
+On the macOS development host, the generic `torchrun --standalone` Gloo smoke command stalled while
+logging IPv6 reverse-lookup warnings. The following explicit loopback invocation completed the
+two-rank Gloo lifecycle smoke test; it is not GPU or NCCL validation:
+
+```bash
+GLOO_SOCKET_IFNAME=lo0 python -m torch.distributed.run \
+  --nnodes=1 --node-rank=0 --nproc-per-node=2 \
+  --master-addr=127.0.0.1 --master-port=29617 \
+  -m spbench.distributed_smoke
+```
 
 Profiling, only after a timed configuration has succeeded, and only with `nsys profile --help` checked on that machine:
 

@@ -99,6 +99,24 @@ MEASUREMENT_FIELDS: tuple[str, ...] = (
     "trace_path",
 )
 
+TIMING_FIELDS: tuple[str, ...] = (
+    "step_seconds",
+    "max_rank_step_seconds",
+    "global_tokens_per_second",
+    "compute_active_ms",
+    "communication_active_ms",
+    "overlap_ms",
+    "overlap_fraction",
+)
+
+MEMORY_FIELDS: tuple[str, ...] = (
+    "gpu_memory_mib",
+    "gpu_free_mib",
+    "peak_allocated_mib",
+    "peak_reserved_mib",
+    "device_peak_sampled_mib",
+)
+
 
 def empty_record() -> dict[str, Any]:
     record = {field: None for field in REQUIRED_FIELDS}
@@ -119,6 +137,26 @@ def validate_record(record: dict[str, Any], *, allow_legacy: bool = True) -> Non
         schema_version = 1
     if schema_version not in {1, SCHEMA_VERSION}:
         raise InvalidConfiguration(f"unsupported result schema version {schema_version!r}")
+    for field in TIMING_FIELDS:
+        value = record.get(field)
+        if value is not None and (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not _is_finite_number(value)
+        ):
+            raise InvalidConfiguration(f"{field} must be a finite number or null")
+        if value is not None and value < 0:
+            raise InvalidConfiguration(f"{field} cannot be negative")
+    for field in MEMORY_FIELDS:
+        value = record.get(field)
+        if value is not None and (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not _is_finite_number(value)
+        ):
+            raise InvalidConfiguration(f"{field} must be a finite number or null")
+        if value is not None and value < 0:
+            raise InvalidConfiguration(f"{field} cannot be negative")
     if schema_version == SCHEMA_VERSION:
         missing_metadata = [field for field in OPTIONAL_FIELDS if field not in record]
         if missing_metadata:
@@ -170,6 +208,12 @@ def validate_record(record: dict[str, Any], *, allow_legacy: bool = True) -> Non
                 raise InvalidConfiguration("measured rows must declare a non-negative repeat index")
             if not record.get("run_id"):
                 raise InvalidConfiguration("measured rows must declare a run_id")
+            if record.get("step_seconds") is None:
+                raise InvalidConfiguration("measured rows must record a rank step time")
+            for field in ("step_seconds", "max_rank_step_seconds"):
+                step_value = record.get(field)
+                if step_value is not None and step_value <= 0:
+                    raise InvalidConfiguration(f"measured {field} must be positive")
             seconds = record.get("max_rank_step_seconds")
             if seconds is None and int(record.get("world_size") or 1) == 1:
                 seconds = record.get("step_seconds")
@@ -185,6 +229,13 @@ def validate_record(record: dict[str, Any], *, allow_legacy: bool = True) -> Non
                 float(actual), expected, rel_tol=1e-9, abs_tol=0.0
             ):
                 raise InvalidConfiguration("global token throughput does not match the recorded step time")
+
+
+def _is_finite_number(value: int | float) -> bool:
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
 
 
 def write_jsonl(path: str | Path, records: Iterable[dict[str, Any]]) -> None:

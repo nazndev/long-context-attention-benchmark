@@ -103,3 +103,25 @@ Colab notebook 02 recorded FP16 SDPA timings, memory, and a censored capacity at
 | Phase 3 single-node scaling | not_started |
 | Phase 4 two-node and genuine USP | not_started. Also needs verified 100 Gb Ethernet. |
 | Phase 5 decision guide PDF and final report | not_started. `reports/final_report.md` is a placeholder. |
+
+## Distributed runner failure-handling follow-up
+
+The runner now applies a per-repetition orchestration timeout, terminates the POSIX torchrun process
+group, reaps the launcher before checking for remaining ranks, and escalates to SIGKILL if needed.
+Rank output files are preserved and validated independently; partial readable records remain
+available as evidence, but missing, duplicate, unexpected, malformed, mismatched, or incomplete
+rank output prevents that repetition from being summarized as successful. A timeout does not block
+the next repetition if cleanup is confirmed. Multi-node repetitions remain unsupported; the
+existing multi-node single-run workflow is unchanged.
+
+Checks executed for this follow-up on the macOS CPU-only development host:
+
+| Check | Result |
+| --- | --- |
+| Full CPU test suite | Passed, including timeout/process cleanup, malformed and incomplete rank output, numeric schema, and single-run CLI coverage. |
+| Python compilation | `compileall` passed for `src`, `tests`, and `scripts`. |
+| Notebook static validation | All four notebooks passed nbformat validation and Python code-cell syntax parsing. |
+| Configuration and benchmark dry-run | Config loaded; dry-run produced blocked 1144, duplicate 176, rejected 132, hypothetical 1012, with no measured GPU rows. |
+| Two-rank Gloo smoke test | Passed with explicit IPv4 loopback rendezvous (`GLOO_SOCKET_IFNAME=lo0`). A `--standalone` attempt stalled on this host while logging IPv6 reverse-lookup warnings. This is not NCCL or GPU validation. |
+
+No GPU benchmark, NCCL validation, or performance measurement was run for this follow-up.

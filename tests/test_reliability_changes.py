@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import contextlib
+import json
+import os
+import signal
 import sys
 import types
 import uuid
@@ -306,6 +309,44 @@ def _measured_row(
     return row
 
 
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("step_seconds", float("nan")),
+        ("step_seconds", float("inf")),
+        ("max_rank_step_seconds", float("-inf")),
+        ("global_tokens_per_second", float("nan")),
+        ("compute_active_ms", float("inf")),
+        ("step_seconds", 0.0),
+        ("step_seconds", -0.1),
+    ],
+)
+def test_schema_rejects_nonfinite_or_nonpositive_measured_timings(field, value):
+    row = _measured_row(run_id="invalid-timing", repeat=0, iteration=0, step=0.2)
+    row[field] = value
+
+    with pytest.raises(InvalidConfiguration):
+        validate_record(row, allow_legacy=False)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("peak_allocated_mib", -1.0),
+        ("peak_reserved_mib", float("nan")),
+        ("device_peak_sampled_mib", float("inf")),
+        ("gpu_memory_mib", float("-inf")),
+        ("gpu_free_mib", float("nan")),
+    ],
+)
+def test_schema_rejects_negative_or_nonfinite_memory(field, value):
+    row = _measured_row(run_id="invalid-memory", repeat=0, iteration=0, step=0.2)
+    row[field] = value
+
+    with pytest.raises(InvalidConfiguration):
+        validate_record(row, allow_legacy=False)
+
+
 def test_rank_aggregation_uses_max_step_and_withholds_incomplete_groups():
     rows = [
         _measured_row(run_id="complete", repeat=0, iteration=0, step=0.2, rank=0, world_size=2),
@@ -588,39 +629,63 @@ def test_summary_excludes_incomplete_distributed_repetition():
     assert len(withheld) == 1
 
 
-def test_distributed_repetitions_run_sequentially_and_keep_success_after_failure(tmp_path, monkeypatch):
-    config = {"independent_repeats": 2, "process_group_timeout_seconds": 30}
-    monkeypatch.setattr(distributed_repeats, "load_config", lambda _path: config)
-    calls = []
+def test_launcher_timeout_kills_the_process_group(tmp_path):
+    child_pid_path = tmp_path / "child.pid"
+    child_source = "import time; time.sleep(60)"
+    parent_source = (
+        "import pathlib, subprocess, sys, time; "
+        f"child=subprocess.Popen([sys.executable, '-c', {child_source!r}]); "
+        f"pathlib.Path({str(child_pid_path)!r}).write_text(str(child.pid)); "
+        "time.sleep(60)"
+    )
 
-    def run_worker(command, **_kwargs):
+    result = distributed_repeats._run_launcher(
+        [sys.executable, "-c", parent_source],
+        timeout_seconds=0.3,
+        cleanup_grace_seconds=1.0,
+    )
+
+    assert result.timed_out is True
+    assert result.cleanup_succeeded is True
+    child_pid = int(child_pid_path.read_text())
+    with pytest.raises(ProcessLookupError):
+        os.kill(child_pid, 0)
+
+
+def _write_rank_output(base: Path, rank: int, rows: list[dict]):
+    write_jsonl(base.with_name(f"{base.stem}.rank{rank}{base.suffix}"), rows)
+
+
+def _distributed_rows(run_id: str, repeat: int, rank: int, iterations=range(2)):
+    return [
+        _measured_row(
+            run_id=run_id,
+            repeat=repeat,
+            iteration=iteration,
+            step=0.2,
+            rank=rank,
+            world_size=2,
+        )
+        for iteration in iterations
+    ]
+
+
+def _run_repetition_fixture(tmp_path, monkeypatch, write_outputs):
+    config = {
+        "independent_repeats": 1,
+        "measured_iterations": 2,
+        "process_group_timeout_seconds": 30,
+    }
+    monkeypatch.setattr(distributed_repeats, "load_config", lambda _path: config)
+
+    def launcher(command, _timeout, _grace):
+        output = Path(command[command.index("--output") + 1])
         run_id = command[command.index("--run-id") + 1]
         repeat = int(command[command.index("--repeat-index") + 1])
-        output = Path(command[command.index("--output") + 1])
-        calls.append(repeat)
-        for rank in range(2):
-            rows = [
-                _measured_row(
-                    run_id=run_id,
-                    repeat=repeat,
-                    iteration=iteration,
-                    step=0.2,
-                    rank=rank,
-                    world_size=2,
-                )
-                for iteration in range(2)
-            ]
-            write_jsonl(
-                output.with_name(f"{output.stem}.rank{rank}{output.suffix}"),
-                rows,
-            )
-        return types.SimpleNamespace(
-            returncode=1 if repeat == 0 else 0,
-            stderr="mock launcher failure" if repeat == 0 else "",
-            stdout="",
-        )
+        write_outputs(output, run_id, repeat)
+        return distributed_repeats.LauncherResult(0, "", "")
 
-    monkeypatch.setattr(distributed_repeats.subprocess, "run", run_worker)
+    monkeypatch.setattr(distributed_repeats, "_run_launcher", launcher)
     args = types.SimpleNamespace(
         config="mock-config.yaml",
         nproc_per_node=2,
@@ -632,14 +697,166 @@ def test_distributed_repetitions_run_sequentially_and_keep_success_after_failure
         ulysses_degree=None,
         ring_degree=None,
         placement="ulysses_low",
+        orchestration_timeout_seconds=10.0,
+        cleanup_grace_seconds=0.1,
+    )
+    return distributed_repeats.run_repetitions(args)
+
+
+def test_missing_rank_output_marks_attempt_incomplete(tmp_path, monkeypatch):
+    def write_outputs(base, run_id, repeat):
+        _write_rank_output(base, 0, _distributed_rows(run_id, repeat, 0))
+
+    manifest = _run_repetition_fixture(tmp_path, monkeypatch, write_outputs)
+
+    assert manifest["runs"][0]["status"] == "incomplete"
+    assert any("missing rank output file" in error for error in manifest["runs"][0]["validation_errors"])
+
+
+def test_unexpected_rank_output_marks_attempt_incomplete(tmp_path, monkeypatch):
+    def write_outputs(base, run_id, repeat):
+        for rank in range(3):
+            _write_rank_output(base, rank, _distributed_rows(run_id, repeat, rank))
+
+    manifest = _run_repetition_fixture(tmp_path, monkeypatch, write_outputs)
+
+    assert manifest["runs"][0]["status"] == "incomplete"
+    assert any("outside world_size" in error for error in manifest["runs"][0]["validation_errors"])
+
+
+def test_duplicate_rank_output_files_are_rejected(tmp_path, monkeypatch):
+    def write_outputs(base, run_id, repeat):
+        rank_zero = _distributed_rows(run_id, repeat, 0)
+        _write_rank_output(base, 0, rank_zero)
+        _write_rank_output(base, 1, _distributed_rows(run_id, repeat, 1))
+        base.with_name(f"{base.stem}.rank00{base.suffix}").write_text(
+            "\n".join(json.dumps(row) for row in rank_zero) + "\n",
+            encoding="utf-8",
+        )
+
+    manifest = _run_repetition_fixture(tmp_path, monkeypatch, write_outputs)
+
+    assert manifest["runs"][0]["status"] == "incomplete"
+    assert any("duplicate rank output files" in error for error in manifest["runs"][0]["validation_errors"])
+
+
+@pytest.mark.parametrize("mismatch", ["run_id", "repeat", "rank", "world_size"])
+def test_mismatched_rank_output_identity_is_rejected(tmp_path, monkeypatch, mismatch):
+    def write_outputs(base, run_id, repeat):
+        _write_rank_output(base, 0, _distributed_rows(run_id, repeat, 0))
+        wrong_run = run_id if mismatch != "run_id" else "stale-run"
+        wrong_repeat = repeat if mismatch != "repeat" else repeat + 1
+        wrong_rank = 0 if mismatch == "rank" else 1
+        wrong_world_size = 3 if mismatch == "world_size" else 2
+        rows = [
+            _measured_row(
+                run_id=wrong_run,
+                repeat=wrong_repeat,
+                iteration=iteration,
+                step=0.2,
+                rank=wrong_rank,
+                world_size=wrong_world_size,
+            )
+            for iteration in range(2)
+        ]
+        _write_rank_output(base, 1, rows)
+
+    manifest = _run_repetition_fixture(tmp_path, monkeypatch, write_outputs)
+
+    assert manifest["runs"][0]["status"] == "incomplete"
+    matching = {
+        "run_id": "run_id",
+        "repeat": "repeat",
+        "rank": "rank",
+        "world_size": "world_size",
+    }[mismatch]
+    assert any(matching in error for error in manifest["runs"][0]["validation_errors"])
+
+
+@pytest.mark.parametrize("malformed_payload", ["json", "encoding"])
+def test_malformed_rank_file_preserves_valid_other_rank_output(tmp_path, monkeypatch, malformed_payload):
+    def write_outputs(base, run_id, repeat):
+        _write_rank_output(base, 0, _distributed_rows(run_id, repeat, 0))
+        malformed = base.with_name(f"{base.stem}.rank1{base.suffix}")
+        if malformed_payload == "json":
+            malformed.write_text("{ malformed json }\n", encoding="utf-8")
+        else:
+            malformed.write_bytes(b"\xff\n")
+
+    manifest = _run_repetition_fixture(tmp_path, monkeypatch, write_outputs)
+
+    attempt = manifest["runs"][0]
+    assert attempt["status"] == "incomplete"
+    rank_zero = next(report for report in attempt["file_reports"] if report["filename_rank"] == 0)
+    rank_one = next(report for report in attempt["file_reports"] if report["filename_rank"] == 1)
+    assert rank_zero["records_accepted"] == 2
+    assert any("line 1" in error or "file read error" in error for error in rank_one["errors"])
+    assert Path(rank_zero["path"]).is_file()
+
+
+def test_partial_iteration_output_marks_attempt_incomplete(tmp_path, monkeypatch):
+    def write_outputs(base, run_id, repeat):
+        for rank in range(2):
+            _write_rank_output(base, rank, _distributed_rows(run_id, repeat, rank, range(1)))
+
+    manifest = _run_repetition_fixture(tmp_path, monkeypatch, write_outputs)
+
+    assert manifest["runs"][0]["status"] == "incomplete"
+    assert sum("expected 2 measured rows" in error for error in manifest["runs"][0]["validation_errors"]) == 2
+
+
+def test_timeout_preserves_partial_files_and_continues_to_next_repetition(tmp_path, monkeypatch):
+    config = {
+        "independent_repeats": 2,
+        "measured_iterations": 2,
+        "process_group_timeout_seconds": 30,
+    }
+    monkeypatch.setattr(distributed_repeats, "load_config", lambda _path: config)
+    calls = []
+
+    def launcher(command, timeout, grace):
+        run_id = command[command.index("--run-id") + 1]
+        repeat = int(command[command.index("--repeat-index") + 1])
+        output = Path(command[command.index("--output") + 1])
+        calls.append((repeat, timeout, grace))
+        if repeat == 0:
+            _write_rank_output(output, 0, _distributed_rows(run_id, repeat, 0, range(1)))
+            return distributed_repeats.LauncherResult(
+                -signal.SIGTERM,
+                "",
+                "mock timeout",
+                timed_out=True,
+                cleanup_succeeded=True,
+            )
+        for rank in range(2):
+            _write_rank_output(output, rank, _distributed_rows(run_id, repeat, rank))
+        return distributed_repeats.LauncherResult(0, "", "")
+
+    monkeypatch.setattr(distributed_repeats, "_run_launcher", launcher)
+    args = types.SimpleNamespace(
+        config="mock-config.yaml",
+        nproc_per_node=2,
+        output_dir=str(tmp_path),
+        method="ring",
+        seq_len=1024,
+        phase="forward",
+        variant="basic",
+        ulysses_degree=None,
+        ring_degree=None,
+        placement="ulysses_low",
+        orchestration_timeout_seconds=42.0,
+        cleanup_grace_seconds=0.25,
     )
 
     manifest = distributed_repeats.run_repetitions(args)
 
-    assert calls == [0, 1]
+    assert [call[0] for call in calls] == [0, 1]
+    assert all(call[1:] == (42.0, 0.25) for call in calls)
     assert [run["status"] for run in manifest["runs"]] == ["failed", "success"]
-    assert manifest["runs"][0]["run_id"] != manifest["runs"][1]["run_id"]
-    assert len(manifest["run_summaries"]) == 1
+    assert manifest["runs"][0]["timed_out"] is True
+    assert manifest["runs"][0]["cleanup_succeeded"] is True
+    assert len(manifest["runs"][0]["rank_outputs"]) == 1
+    assert Path(manifest["runs"][0]["rank_outputs"][0]).is_file()
     assert manifest["run_summaries"][0]["run_ids"] == [manifest["runs"][1]["run_id"]]
 
 

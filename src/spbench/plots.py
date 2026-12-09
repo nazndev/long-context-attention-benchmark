@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from spbench.errors import PlotDataError
+from spbench.metrics import summarize_result_rows
 
 
 def _is_measured_path(path: Path) -> bool:
@@ -61,43 +62,115 @@ def _phase_title(base: str, frame: pd.DataFrame) -> str:
     return base
 
 
+def _plot_data(frame: pd.DataFrame, destination: Path) -> tuple[pd.DataFrame, int]:
+    if frame.empty:
+        return frame.copy(), 0
+    success, _failed = _split(frame)
+    if success.empty:
+        return success, len(frame)
+    _require_measured(success, destination)
+    summaries, withheld = summarize_result_rows(frame.to_dict(orient="records"))
+    summary_frame = pd.DataFrame(summaries)
+    if not summary_frame.empty:
+        _require_measured(summary_frame, destination)
+    return summary_frame, len(withheld)
+
+
+def _comparison_columns(frame: pd.DataFrame) -> list[str]:
+    return [
+        name
+        for name in (
+            "method",
+            "variant",
+            "dtype",
+            "gpu_model",
+            "gpu_architecture",
+            "sdpa_backend",
+            "sdpa_backend_verification",
+            "topology",
+            "nodes",
+            "world_size",
+            "ulysses_degree",
+            "ring_degree",
+            "placement",
+            "phase",
+            "batch_size",
+            "heads",
+            "head_dim",
+            "causal",
+            "seed",
+            "git_commit",
+            "source_tree_sha256",
+        )
+        if name in frame.columns
+    ]
+
+
+def _group_label(key) -> str:
+    parts = key if isinstance(key, tuple) else (key,)
+    labels = []
+    for part in parts:
+        if isinstance(part, str) and len(part) == 64 and all(character in "0123456789abcdef" for character in part):
+            part = part[:8]
+        labels.append(str(part))
+    return " / ".join(labels)
+
+
 def plot_throughput(frame: pd.DataFrame, path: str | Path) -> dict[str, int]:
     destination = Path(path)
-    success, withheld = _split(frame)
-    _require_measured(success, destination)
+    summary, withheld = _plot_data(frame, destination)
     figure, axis = plt.subplots(figsize=(8, 4.5))
-    if not success.empty:
-        columns = [name for name in ("method", "topology", "phase") if name in success.columns]
-        groups = success.groupby(columns, dropna=False) if columns else [(("single_gpu_sdpa",), success)]
+    if not summary.empty:
+        columns = _comparison_columns(summary)
+        groups = summary.groupby(columns, dropna=False) if columns else [(("single_gpu_sdpa",), summary)]
         for key, group in groups:
             ordered = group.sort_values("global_sequence_length")
-            label = " / ".join(str(part) for part in (key if isinstance(key, tuple) else (key,)))
+            label = _group_label(key)
             axis.plot(
                 ordered["global_sequence_length"],
                 ordered["global_tokens_per_second"],
                 marker="o",
                 label=label,
             )
+            if {"throughput_p25", "throughput_p75"}.issubset(ordered.columns):
+                axis.fill_between(
+                    ordered["global_sequence_length"],
+                    ordered["throughput_p25"],
+                    ordered["throughput_p75"],
+                    alpha=0.16,
+                )
     axis.set_xlabel("Global sequence length (tokens)")
     axis.set_ylabel("Throughput (global tokens / s)")
-    axis.set_title(_phase_title("Measured throughput", success))
-    if not success.empty:
+    axis.set_title(_phase_title("Measured median throughput (shaded: variability)", summary))
+    if not summary.empty:
         axis.legend()
     _save(figure, destination)
-    return {"plotted": int(len(success)), "withheld": int(len(withheld))}
+    return {"plotted": int(len(summary)), "withheld": int(withheld)}
 
 
 def plot_memory(frame: pd.DataFrame, path: str | Path) -> dict[str, int]:
     destination = Path(path)
-    success, withheld = _split(frame)
-    _require_measured(success, destination)
+    summary, withheld = _plot_data(frame, destination)
+    if "peak_allocated_mib" not in summary.columns:
+        withheld += len(summary)
+        summary = summary.iloc[0:0]
+    else:
+        missing_memory = summary["peak_allocated_mib"].isna()
+        withheld += int(missing_memory.sum())
+        summary = summary.loc[~missing_memory].copy()
     figure, axis = plt.subplots(figsize=(8, 4.5))
-    if not success.empty:
-        columns = ["method"] + (["phase"] if "phase" in success.columns else [])
-        for key, group in success.groupby(columns):
+    if not summary.empty:
+        columns = _comparison_columns(summary)
+        groups = summary.groupby(columns, dropna=False) if columns else [(("single_gpu_sdpa",), summary)]
+        for key, group in groups:
             ordered = group.sort_values("global_sequence_length")
-            label = " / ".join(str(part) for part in (key if isinstance(key, tuple) else (key,)))
-            axis.plot(ordered["global_sequence_length"], ordered["peak_allocated_mib"], marker="o", label=f"{label} allocated")
+            label = _group_label(key)
+            axis.plot(
+                ordered["global_sequence_length"],
+                ordered["peak_allocated_mib"],
+                marker="o",
+                label=f"{label} allocated",
+            )
             if "peak_reserved_mib" in ordered:
                 axis.plot(
                     ordered["global_sequence_length"],
@@ -106,43 +179,60 @@ def plot_memory(frame: pd.DataFrame, path: str | Path) -> dict[str, int]:
                     linestyle="--",
                     label=f"{label} reserved",
                 )
+            for value, lower, upper in (
+                ("peak_allocated_mib", "peak_allocated_mib_p25", "peak_allocated_mib_p75"),
+                ("peak_reserved_mib", "peak_reserved_mib_p25", "peak_reserved_mib_p75"),
+            ):
+                if {lower, upper}.issubset(ordered.columns):
+                    axis.fill_between(
+                        ordered["global_sequence_length"],
+                        ordered[lower],
+                        ordered[upper],
+                        alpha=0.12,
+                    )
     axis.set_xlabel("Global sequence length (tokens)")
     axis.set_ylabel("Maximum per-GPU memory (MiB)")
-    axis.set_title(_phase_title("Measured peak GPU memory", success))
-    if not success.empty:
+    axis.set_title(_phase_title("Measured median peak GPU memory (shaded: variability)", summary))
+    if not summary.empty:
         axis.legend()
     _save(figure, destination)
-    return {"plotted": int(len(success)), "withheld": int(len(withheld))}
+    return {"plotted": int(len(summary)), "withheld": int(withheld)}
 
 
 def plot_strong_scaling(frame: pd.DataFrame, path: str | Path) -> dict[str, int]:
     destination = Path(path)
-    success, withheld = _split(frame)
-    _require_measured(success, destination)
+    summary, withheld = _plot_data(frame, destination)
+    if "scaling_efficiency" not in summary.columns:
+        withheld += len(summary)
+        summary = summary.iloc[0:0]
+    else:
+        missing_efficiency = summary["scaling_efficiency"].isna()
+        withheld += int(missing_efficiency.sum())
+        summary = summary.loc[~missing_efficiency].copy()
     figure, axis = plt.subplots(figsize=(8, 4.5))
-    if not success.empty and "scaling_efficiency" in success.columns:
-        for method, group in success.groupby("method"):
+    if not summary.empty and "scaling_efficiency" in summary.columns:
+        columns = [name for name in _comparison_columns(summary) if name != "world_size"]
+        for key, group in summary.groupby(columns, dropna=False):
             ordered = group.sort_values("world_size")
-            axis.plot(ordered["world_size"], ordered["scaling_efficiency"], marker="o", label=method)
+            axis.plot(ordered["world_size"], ordered["scaling_efficiency"], marker="o", label=_group_label(key))
     axis.set_xlabel("GPU count")
     axis.set_ylabel("Strong-scaling efficiency")
     axis.set_title("Measured strong scaling at fixed global length")
-    if not success.empty:
+    if not summary.empty:
         axis.legend()
     _save(figure, destination)
-    return {"plotted": int(len(success)), "withheld": int(len(withheld))}
+    return {"plotted": int(len(summary)), "withheld": int(withheld)}
 
 
 def plot_category_bars(frame: pd.DataFrame, path: str | Path, value: str, ylabel: str, title: str) -> dict[str, int]:
     destination = Path(path)
-    success, withheld = _split(frame)
-    _require_measured(success, destination)
+    summary, withheld = _plot_data(frame, destination)
     figure, axis = plt.subplots(figsize=(8, 4.5))
-    if not success.empty:
-        labels = success["label"].astype(str).tolist()
-        axis.bar(labels, success[value])
+    if not summary.empty:
+        labels = summary["label"].astype(str).tolist()
+        axis.bar(labels, summary[value])
         axis.tick_params(axis="x", rotation=30)
     axis.set_ylabel(ylabel)
     axis.set_title(title)
     _save(figure, destination)
-    return {"plotted": int(len(success)), "withheld": int(len(withheld))}
+    return {"plotted": int(len(summary)), "withheld": int(withheld)}

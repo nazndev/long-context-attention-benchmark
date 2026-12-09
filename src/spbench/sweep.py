@@ -18,7 +18,14 @@ def build_matrix(config_path: str, include_hypothetical: bool) -> list[dict]:
     dependencies = probe_dependencies()
     cases = expand_matrix(config, hardware, dependencies)
     if include_hypothetical:
-        assumed = {name: True for name in dependencies}
+        assumed = {
+            name: True
+            for name in dependencies
+            if name != "distflashattn_license_approved"
+        }
+        assumed["distflashattn_license_approved"] = bool(
+            dependencies.get("distflashattn_license_approved", False)
+        )
         hypothetical = expand_matrix(config, hypothetical_server_hardware(), assumed)
         cases.extend(case for case in hypothetical if case.status == "hypothetical")
     return [case.to_dict() for case in cases]

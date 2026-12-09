@@ -276,6 +276,13 @@ def classify_case(case: Case, hardware: dict[str, Any], dependencies: dict[str, 
         case.status = "rejected"
         case.reasons = reasons
         return case
+    if case.method == "distflashattn" and not dependencies.get("distflashattn_license_approved", False):
+        case.status = "blocked"
+        case.reasons = [
+            "DistFlashAttn is blocked: LightSeq has no project license file; explicit licensing approval "
+            "and an approval reference are required before probing or enabling the upstream implementation"
+        ]
+        return case
     blocked: list[str] = []
     if hardware.get("hypothetical"):
         case.hypothetical = True
@@ -355,6 +362,12 @@ def require_valid_config(config: dict[str, Any]) -> None:
         raise InvalidConfiguration("config hidden_size does not equal num_heads * head_dim")
     if config["dtype"] not in {"bf16", "fp16"}:
         raise InvalidConfiguration("config dtype must be bf16 or fp16")
+    if int(config["independent_repeats"]) < 1:
+        raise InvalidConfiguration("independent_repeats must be at least 1")
+    if int(config["warmup_iterations"]) < 0:
+        raise InvalidConfiguration("warmup_iterations cannot be negative")
+    if int(config["measured_iterations"]) < 1:
+        raise InvalidConfiguration("measured_iterations must be at least 1")
     for topology in config["topologies"]:
         if topology["nodes"] == 2 and any(int(count) % 2 for count in topology["gpu_counts"]):
             raise InvalidConfiguration("two-node gpu_counts must be even")

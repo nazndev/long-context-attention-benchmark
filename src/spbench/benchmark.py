@@ -13,7 +13,7 @@ from spbench.adapters import ADAPTERS
 from spbench.cases import Case, validate_case
 from spbench.config import load_config
 from spbench.errors import BenchmarkError, UnavailableBackend
-from spbench.hardware import detect_hardware
+from spbench.hardware import detect_hardware, native_bf16_capable
 from spbench.schema import empty_record, write_jsonl
 from spbench.upstream import upstream_commit_map
 
@@ -221,10 +221,14 @@ def run_worker(args, case: Case) -> int:
         local_gpus = torch.cuda.device_count()
         torch.cuda.set_device(rank % local_gpus)
         device = torch.device("cuda", rank % local_gpus)
+        props = torch.cuda.get_device_properties(device)
+        with torch.cuda.device(device):
+            pytorch_bf16_supported = bool(torch.cuda.is_bf16_supported())
         if case.dtype == "bf16":
-            if not torch.cuda.is_bf16_supported():
+            if not native_bf16_capable(props.major, props.minor) or not pytorch_bf16_supported:
                 raise UnavailableBackend(
-                    "This case is bf16, and this GPU does not support bf16. "
+                    "This case is bf16, but native BF16 hardware capability or PyTorch BF16 operation "
+                    "support is unavailable on this rank. "
                     "Run a separate fp16 configuration instead of relabeling the result."
                 )
             dtype = torch.bfloat16
@@ -300,11 +304,17 @@ def run_worker(args, case: Case) -> int:
                     "heads": case.heads,
                     "head_dim": case.head_dim,
                     "dtype": case.dtype,
+                    "selected_benchmark_dtype": case.dtype,
+                    "bf16_native_hardware": native_bf16_capable(props.major, props.minor),
+                    "bf16_pytorch_supported": pytorch_bf16_supported,
                     "causal": True,
                     "phase": case.phase,
                     "seed": seed,
                     "repeat": 0,
                     "iteration": iteration,
+                    "iteration_kind": "measured",
+                    "warmup_iterations": warmup_iterations,
+                    "measured_iterations": measured_iterations,
                     "step_seconds": step_seconds,
                     "max_rank_step_seconds": max_seconds,
                     "global_tokens_per_second": global_tokens_per_second(case.batch_size, case.global_sequence_length, max_seconds),

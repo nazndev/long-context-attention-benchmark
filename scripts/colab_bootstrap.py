@@ -38,6 +38,20 @@ def discover_repo(start: str | Path | None = None) -> Path | None:
     return None
 
 
+def _verify_source_commit(project: Path, commit: str) -> Path:
+    if len(commit) != 40 or any(character not in "0123456789abcdef" for character in commit.lower()):
+        raise ValueError("Set REPO_COMMIT to a full immutable commit hash.")
+    if not (project / ".git").is_dir():
+        raise RuntimeError("Cannot verify the source revision without Git metadata.")
+    expected = commit.lower()
+    actual = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=project, text=True
+    ).strip()
+    if actual != expected:
+        raise RuntimeError(f"Expected source commit {expected}, but found {actual}")
+    return project
+
+
 def materialize_source(repo_url: str = "", commit: str = "", zip_path: str = "", destination: str = "") -> Path:
     """Return a project directory, cloning or unzipping only when a source is given."""
 
@@ -52,28 +66,31 @@ def materialize_source(repo_url: str = "", commit: str = "", zip_path: str = "",
         found = discover_repo(target)
         if found is None:
             raise FileNotFoundError(f"Unzipped {archive} but src/spbench was not inside {target}")
-        return found
+        return _verify_source_commit(found, commit)
     if repo_url:
-        if not commit:
+        if len(commit) != 40 or any(character not in "0123456789abcdef" for character in commit.lower()):
             raise ValueError("Set REPO_COMMIT to an immutable commit. A branch name is not enough.")
+        commit = commit.lower()
         target = Path(destination or "/content/long-context-attention-benchmark")
         if target.exists() and not (target / ".git").exists():
             shutil.rmtree(target)
         if not (target / ".git").exists():
             subprocess.check_call(["git", "clone", repo_url, str(target)])
-        subprocess.check_call(["git", "fetch", "origin", "main"], cwd=target)
+        subprocess.check_call(["git", "fetch", "origin"], cwd=target)
         subprocess.check_call(["git", "checkout", "--detach", commit], cwd=target)
+        checked_out = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=target, text=True).strip()
+        if checked_out != commit:
+            raise RuntimeError(f"Expected source commit {commit}, but checked out {checked_out}")
         found = discover_repo(target)
         if found is None:
             raise FileNotFoundError(f"Checked out {commit} but src/spbench is missing")
-        return found
+        return _verify_source_commit(found, commit)
     found = discover_repo()
     if found is None:
         raise FileNotFoundError(
-            "No project source found. In Colab, upload the project ZIP and set ZIP_PATH, "
-            "or set REPO_URL and REPO_COMMIT. Do not assume a repository is already on the runtime."
+            "No project source found. Set REPO_URL and REPO_COMMIT to a published immutable source revision."
         )
-    return found
+    return _verify_source_commit(found, commit)
 
 
 def torch_identity() -> tuple[str | None, str | None]:

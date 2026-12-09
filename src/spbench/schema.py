@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any, Iterable
 
 from spbench.errors import InvalidConfiguration
+from spbench.metrics import global_tokens_per_second
+
+SCHEMA_VERSION = 2
 
 REQUIRED_FIELDS: tuple[str, ...] = (
     "run_id",
@@ -52,6 +56,22 @@ REQUIRED_FIELDS: tuple[str, ...] = (
     "trace_path",
 )
 
+OPTIONAL_FIELDS: tuple[str, ...] = (
+    "schema_version",
+    "iteration_kind",
+    "warmup_iterations",
+    "measured_iterations",
+    "selected_benchmark_dtype",
+    "bf16_native_hardware",
+    "bf16_pytorch_supported",
+    "sdpa_backend",
+    "sdpa_backend_verification",
+    "sdpa_backend_operator",
+    "sdpa_backend_fallback",
+    "rank_aggregation",
+    "rank_count",
+)
+
 MEASUREMENT_FIELDS: tuple[str, ...] = (
     "step_seconds",
     "max_rank_step_seconds",
@@ -68,13 +88,31 @@ MEASUREMENT_FIELDS: tuple[str, ...] = (
 
 
 def empty_record() -> dict[str, Any]:
-    return {field: None for field in REQUIRED_FIELDS}
+    record = {field: None for field in REQUIRED_FIELDS}
+    record.update({field: None for field in OPTIONAL_FIELDS})
+    record["schema_version"] = SCHEMA_VERSION
+    return record
 
 
-def validate_record(record: dict[str, Any]) -> None:
+def validate_record(record: dict[str, Any], *, allow_legacy: bool = True) -> None:
     missing = [field for field in REQUIRED_FIELDS if field not in record]
     if missing:
         raise InvalidConfiguration(f"result record is missing fields: {', '.join(missing)}")
+    schema_version = record.get("schema_version")
+    if schema_version is None:
+        if not allow_legacy:
+            raise InvalidConfiguration("new result records must include schema_version")
+        schema_version = 1
+    if schema_version not in {1, SCHEMA_VERSION}:
+        raise InvalidConfiguration(f"unsupported result schema version {schema_version!r}")
+    if schema_version == SCHEMA_VERSION:
+        missing_metadata = [field for field in OPTIONAL_FIELDS if field not in record]
+        if missing_metadata:
+            raise InvalidConfiguration(
+                f"result record is missing schema v2 fields: {', '.join(missing_metadata)}"
+            )
+    if record.get("origin") == "fixture" and record.get("status") == "success":
+        return
     if record.get("status") != "success":
         for field in MEASUREMENT_FIELDS:
             if record.get(field) not in (None,):
@@ -83,10 +121,37 @@ def validate_record(record: dict[str, Any]) -> None:
                 raise InvalidConfiguration(
                     f"status {record.get('status')!r} cannot carry measurement field {field}"
                 )
-    if record.get("origin") == "fixture" and record.get("status") == "success":
-        # Fixtures are allowed only when the caller labels them. Success is
-        # permitted inside unit tests, but research writers reject the origin.
-        return
+    elif schema_version == SCHEMA_VERSION:
+        if not record.get("dtype") or record.get("selected_benchmark_dtype") != record.get("dtype"):
+            raise InvalidConfiguration("selected benchmark dtype must be present and match the row dtype")
+        if record.get("iteration_kind") not in {"warmup", "measured"}:
+            raise InvalidConfiguration("successful rows must identify warmup or measured iterations")
+        if record.get("method") == "single_gpu_sdpa":
+            if not record.get("sdpa_backend") or not record.get("sdpa_backend_operator"):
+                raise InvalidConfiguration("successful SDPA rows must name the profiler-verified backend operator")
+            if record.get("sdpa_backend_verification") != "aten_dispatch_operator":
+                raise InvalidConfiguration("successful SDPA rows must record aten operator verification")
+        if record.get("iteration_kind") == "warmup" and any(
+            record.get(field) is not None
+            for field in ("max_rank_step_seconds", "global_tokens_per_second", "peak_allocated_mib", "peak_reserved_mib")
+        ):
+            raise InvalidConfiguration("warmup rows may not carry measured throughput or memory")
+        if record.get("iteration_kind") == "measured":
+            seconds = record.get("max_rank_step_seconds")
+            if seconds is None and int(record.get("world_size") or 1) == 1:
+                seconds = record.get("step_seconds")
+            if seconds is None:
+                raise InvalidConfiguration("measured rows must record the maximum rank step time")
+            expected = global_tokens_per_second(
+                int(record["batch_size"]),
+                int(record["global_sequence_length"]),
+                seconds,
+            )
+            actual = record.get("global_tokens_per_second")
+            if expected is None or actual is None or not math.isclose(
+                float(actual), expected, rel_tol=1e-9, abs_tol=0.0
+            ):
+                raise InvalidConfiguration("global token throughput does not match the recorded step time")
 
 
 def write_jsonl(path: str | Path, records: Iterable[dict[str, Any]]) -> None:
@@ -94,7 +159,7 @@ def write_jsonl(path: str | Path, records: Iterable[dict[str, Any]]) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     with destination.open("w", encoding="utf-8") as handle:
         for record in records:
-            validate_record(record)
+            validate_record(record, allow_legacy=False)
             handle.write(json.dumps(record, allow_nan=False, sort_keys=True))
             handle.write("\n")
 

@@ -7,6 +7,7 @@ import math
 import torch
 
 from spbench.adapters.base import Availability, require_cuda_distributed
+from spbench.dependencies import distflashattn_license_approval
 from spbench.errors import InvalidConfiguration, UnavailableBackend
 
 
@@ -14,6 +15,9 @@ class DistFlashAttnAdapter:
     name = "distflashattn"
 
     def availability(self) -> Availability:
+        approved, reason = distflashattn_license_approval()
+        if not approved:
+            return Availability(False, reason)
         if not torch.cuda.is_available():
             return Availability(False, "CUDA is not available, so the LightSeq Triton kernels cannot be timed.")
         try:
@@ -24,7 +28,7 @@ class DistFlashAttnAdapter:
                 "lightseq_async_attn is not importable. LightSeq has no project license file and is not "
                 f"vendored here ({type(exc).__name__}: {exc}).",
             )
-        return Availability(True, "lightseq_async_attn imported and CUDA is visible. License of the checkout is still unresolved.")
+        return Availability(True, f"lightseq_async_attn imported and CUDA is visible. {reason}")
 
     def forward(
         self,
@@ -33,6 +37,9 @@ class DistFlashAttnAdapter:
         value: torch.Tensor,
         causal: bool,
     ) -> torch.Tensor:
+        approved, reason = distflashattn_license_approval()
+        if not approved:
+            raise UnavailableBackend(reason)
         require_cuda_distributed("DistFlashAttn")
         if not causal:
             raise InvalidConfiguration("DistFlashAttn noncausal execution is not available in the audited schedule")

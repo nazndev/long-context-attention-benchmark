@@ -27,6 +27,10 @@ def architecture_name(major: int, minor: int) -> str:
     return known
 
 
+def native_bf16_capable(major: int, minor: int) -> bool:
+    return (major, minor) >= (8, 0)
+
+
 def _run(command: list[str]) -> str | None:
     if shutil.which(command[0]) is None:
         return None
@@ -55,7 +59,8 @@ def detect_hardware() -> dict[str, Any]:
         "gpu_architectures": [],
         "gpu_memory_mib": [],
         "gpu_free_mib": [],
-        "bf16_hardware": False,
+        "bf16_native_hardware_by_device": [],
+        "bf16_pytorch_supported_by_device": [],
         "mps_available": False,
         "nccl_available": False,
         "nvidia_smi": None,
@@ -80,11 +85,19 @@ def detect_hardware() -> dict[str, Any]:
                 info["gpu_names"].append(props.name)
                 info["compute_capabilities"].append(f"{props.major}.{props.minor}")
                 info["gpu_architectures"].append(architecture_name(props.major, props.minor))
+                info["bf16_native_hardware_by_device"].append(
+                    native_bf16_capable(props.major, props.minor)
+                )
                 info["gpu_memory_mib"].append(int(props.total_memory // (1024 * 1024)))
                 free_bytes, _total_bytes = torch.cuda.mem_get_info(index)
                 info["gpu_free_mib"].append(int(free_bytes // (1024 * 1024)))
-            bf16 = getattr(torch.cuda, "is_bf16_supported", None)
-            info["bf16_hardware"] = bool(bf16()) if callable(bf16) else False
+                bf16_probe = getattr(torch.cuda, "is_bf16_supported", None)
+                if callable(bf16_probe):
+                    with torch.cuda.device(index):
+                        supported = bool(bf16_probe())
+                else:
+                    supported = False
+                info["bf16_pytorch_supported_by_device"].append(supported)
         mps = getattr(getattr(torch, "backends", None), "mps", None)
         info["mps_available"] = bool(mps is not None and mps.is_available())
         nccl_probe = getattr(torch.distributed, "is_nccl_available", None)
@@ -121,7 +134,8 @@ def hypothetical_server_hardware() -> dict[str, Any]:
         "gpu_architectures": [],
         "gpu_memory_mib": [],
         "gpu_free_mib": [],
-        "bf16_hardware": True,
+        "bf16_native_hardware_by_device": [True] * 8,
+        "bf16_pytorch_supported_by_device": [True] * 8,
         "mps_available": False,
         "nccl_available": True,
         "nvidia_smi": None,

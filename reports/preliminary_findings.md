@@ -85,8 +85,8 @@ PCIe versus 100 Gb Ethernet is a required comparison. This machine cannot establ
 | --- | --- | --- |
 | Analytical | Contiguous pair formula and zigzag balance | Identities hold in `tests/test_layouts_and_work.py` |
 | Analytical | CPU reconstructions of ring, zigzag, Ulysses, DistFlashAttn, and legal USP placements | Match FP32 dense attention; see errors below |
-| Measured GPU | Throughput, memory, overlap, NCCL | Not run. No CUDA device |
-| Pending Colab | Notebook 02 on whatever GPU Colab assigns | Not run in this session |
+| Measured GPU | Single-GPU SDPA throughput and memory | Tesla T4, FP16, forward and forward-plus-backward, sequence lengths 1024–16384; no OOM. The tested upper bound is censored at the configured grid limit. Historical backend dispatch is unverified. |
+| Measured GPU | Distributed throughput, memory, overlap, NCCL | Not run. No distributed GPU measurements are available. |
 
 CPU FP32, sequence 32, 4 heads, head dimension 8, one batch. Maximum absolute error and relative L2 against a separate softmax reference:
 
@@ -115,6 +115,8 @@ Dry-run of `configs/benchmark.yaml` on this host, 1452 case rows:
 | planned | 0 | Nothing was eligible to time |
 
 A hypothetical plan that assumes the requested servers and installed dependencies has 1144 rows labeled `hypothetical`, plus the same 132 rejections and 176 duplicates. Those hypothetical rows are not measurements. Of the USP rows in that plan, 396 are genuine hybrids (both degrees greater than 1) and 176 are pure-method controls.
+
+Stability-update dry-run: after adding the explicit DistFlashAttn license gate, the current classifier reports 1,144 blocked, 176 duplicate, 132 rejected, and 1,012 hypothetical rows. Unapproved DistFlashAttn rows remain blocked even in the hypothetical plan. The earlier 1,144 hypothetical count above is retained as historical planning evidence; neither count is a measurement.
 
 Weak-context points with 4096 or 8192 tokens per GPU at 2, 4, and 8 GPUs already fall inside the initial length grid (8192 through 65536). They do not need extra runs. They are still not constant FLOPs per GPU: each query attends to a longer prefix as the global length grows.
 
@@ -163,15 +165,15 @@ Requested setup:
 
 ## Local notebook execution
 
-On 2026-11-24 the four notebooks were executed in the local Python 3.12 virtualenv with the `spbench-cpu` kernel. Every code cell finished without an error. That execution is not a Colab run and not a GPU run.
+On 2026-11-24 the four notebooks were executed in the local Python 3.12 virtualenv with the `spbench-cpu` kernel. Every code cell finished without an error. That execution is not a Colab run and not a GPU run. A later Colab run measured the T4 baseline described above.
 
 - Notebook 01 ran the CPU suite, wrote the analytical figure, and classified the matrix as 1144 blocked, 176 duplicate, 132 rejected, and 1144 hypothetical. Planned measured rows: 0. The suite later grew to 33 tests; see `STATUS.md`.
-- Notebook 02 reported `skipped_no_cuda` and wrote no throughput or memory figure.
+- Notebook 02's saved historical output records the Tesla T4 FP16 measurements through 16384 in both phases, with no OOM. Its output warns that the memory-efficient SDPA kernel was runtime-disabled; the exact backend is therefore unverified. Preserve this archive and do not relabel its rows as memory-efficient SDPA.
 - Notebook 03 saw 0 CUDA devices, printed the server `torchrun` commands, and did not start a worker.
 - Notebook 04 loaded 0 JSONL measurement rows and wrote `reports/generated/decision_guide_status.md` stating that no method can be chosen.
 
-Colab still has to be run by uploading the ZIP. Until that happens, notebook 02’s GPU sweep, SDPA backend name, and any FP16-versus-BF16 label are **pending**.
+The historical Colab evidence is `results/baseline_evidence_20261209T092245Z.zip`. It is not a result produced by the updated backend-verification or repetition code. Fresh runs use the immutable source pin, verify the dispatch operator, record separate warmups and independent repetitions, and withhold unverified backend timings.
 
 ## Next step
 
-Run notebook 01, then notebook 02, on a fresh Colab GPU runtime using the instructions in `README.md`. Bring the downloaded manifests back. The distributed matrix stays blocked until the server request is approved.
+For updated single-GPU evidence, rerun notebook 02 on a fresh Colab GPU runtime using the immutable commit pin in `README.md`, and retain its manifest and result rows. Distributed experiments remain blocked until the required server allocation, dependencies, and topology are verified.

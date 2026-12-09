@@ -2,11 +2,20 @@
 
 CSE598/EEE589 Project 05. Compare Ring Attention, DistFlashAttn, DeepSpeed Ulysses, and Unified Sequence Parallelism on long causal sequences. The experiment definition that belongs in the repository is `configs/benchmark.yaml`.
 
-Phase 1 is a CPU-checked implementation and a Colab-ready single-GPU baseline. It does not contain GPU measurements. `reports/preliminary_findings.md` separates analytical checks, measurements, and pending work.
+## Current validation and measurement status
+
+- CPU validation is complete; see `STATUS.md` for the latest test results.
+- A single-GPU Tesla T4 FP16 SDPA baseline was measured for sequence lengths 1024, 2048, 4096, 8192, and 16384, in forward and forward-plus-backward phases.
+- No OOM occurred within that tested range. Since 16384 is the configured single-GPU grid limit, capacity is **censored at the grid limit**, not a hardware maximum.
+- The saved historical T4 output warns that the memory-efficient SDPA kernel was runtime-disabled. Those archived timings remain measured SDPA results, but their exact backend is unverified; they must not be described as verified memory-efficient SDPA.
+- New runs verify the observed PyTorch ATen SDPA dispatch operator. If the selected backend cannot be verified, timings are withheld or an explicit verified fallback is recorded.
+- Ring Attention, DistFlashAttn, DeepSpeed Ulysses, and USP still require distributed GPU measurements. The distributed benchmark is not complete.
+
+`reports/preliminary_findings.md` separates analytical checks, measured evidence, and pending work.
 
 ## Run notebooks 01 and 02 on a fresh Colab GPU runtime
 
-The configuration cell in each notebook already points at this repository and commit `6befb712fb4666afbf8961f484f24e0cf4c9511d`.
+All four Colab notebooks use the same immutable source commit pin: `0930053f128229254d8b4609429c83e6ea1313fe`. Setup checks out that exact commit, verifies `HEAD`, and prints it; source archives without Git metadata are rejected because their revision cannot be verified. Publish the feature branch containing this commit before running the notebooks from Colab so `origin` can fetch the pinned revision.
 
 ### Notebook 01
 
@@ -26,11 +35,11 @@ Use a new runtime so the baseline does not depend on notebook 01's kernel state.
 3. **Runtime → Run all.** Do not edit the configuration cell.
 4. Download the baseline ZIP from the last cell.
 
-Notebook 02 prints the GPU name, architecture, total memory, and free memory. It selects BF16 only on compute capability 8.0 or newer when BF16 is supported. Otherwise the rows are FP16. It names the PyTorch SDPA backend that completed a tiny probe. Forward and forward-plus-backward are timed in separate subprocesses for lengths 1024, 2048, 4096, 8192, and 16384. An out-of-memory failure stops that phase and records the last success and the first OOM. If every length finishes, the manifest records a tested upper bound and does not call it the hardware maximum. Throughput and memory figures are written only from successful measured rows, one pair of figures per phase.
+Notebook 02 prints the GPU name, architecture, total/free memory, native BF16 hardware capability, and PyTorch BF16 operation support separately. A T4 uses FP16. New SDPA runs require a profiler-visible ATen dispatch operator. Forward and forward-plus-backward run in separate subprocesses for lengths 1024, 2048, 4096, 8192, and 16384; the configured three independent repetitions use unique run IDs, and warmups remain separate from measured iterations. An out-of-memory failure is preserved and stops further lengths in that phase. If every length finishes, the manifest records a tested upper bound and does not call it the hardware maximum. Figures summarize complete successful runs and withhold failures or incomplete rank groups.
 
 Bring those downloaded ZIPs back. They are the preliminary empirical findings for the multi-GPU request. This Mac cannot produce them.
 
-Notebook 03 launches `torchrun` only when the runtime sees at least two CUDA GPUs and the upstream package imports. Two Colab tabs are not a 100 Gb Ethernet experiment. Notebook 04 only plots rows with `origin=measured` and `status=success`.
+Notebook 03 launches `torchrun` only when its combined GPU-count and dependency gate is open. Two Colab tabs are not a 100 Gb Ethernet experiment. Notebook 04 separates single-GPU from distributed figures and only plots complete, comparable `origin=measured` results with `status=success`.
 
 ## Local CPU checks
 

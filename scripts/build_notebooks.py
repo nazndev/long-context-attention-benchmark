@@ -37,8 +37,9 @@ if ZIP_PATH:
         archive.extractall(dest)
     project = discover(dest)
 elif REPO_URL:
-    if not REPO_COMMIT:
-        raise ValueError("Set REPO_COMMIT to a full commit hash. Do not track a moving branch.")
+    if len(REPO_COMMIT) != 40 or any(character not in "0123456789abcdef" for character in REPO_COMMIT.lower()):
+        raise ValueError("Set REPO_COMMIT to a full immutable commit hash.")
+    REPO_COMMIT = REPO_COMMIT.lower()
     for anchor in ("/content", "/tmp", "/"):
         if os.path.isdir(anchor):
             os.chdir(anchor)
@@ -53,17 +54,24 @@ elif REPO_URL:
             raise RuntimeError(detail or f"git exited {completed.returncode}")
     if not (dest / ".git").is_dir():
         run_git(["git", "clone", REPO_URL, str(dest)], dest.parent if dest.is_absolute() else Path.cwd())
-    run_git(["git", "fetch", "origin", "main"], dest)
+    run_git(["git", "fetch", "origin"], dest)
     run_git(["git", "checkout", "--detach", REPO_COMMIT], dest)
+    checked_out = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=dest, text=True).strip()
+    if checked_out != REPO_COMMIT:
+        raise RuntimeError(f"Expected source commit {REPO_COMMIT}, but checked out {checked_out}")
     project = discover(dest)
 else:
     project = Path(PROJECT_DIR).resolve() if PROJECT_DIR else discover(Path.cwd())
 
 if project is None:
     raise FileNotFoundError(
-        "No project source found. On a fresh Colab runtime, upload the project ZIP and set ZIP_PATH, "
-        "or set REPO_URL and REPO_COMMIT."
+        "No project source found. Set REPO_URL and REPO_COMMIT to a published immutable source revision."
     )
+if not (project / ".git").is_dir():
+    raise RuntimeError("Cannot verify the source revision. Use the pinned Git checkout, not a source ZIP without .git metadata.")
+checked_out = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
+if checked_out != REPO_COMMIT:
+    raise RuntimeError(f"Expected source commit {REPO_COMMIT}, but found {checked_out}")
 os.chdir(project)
 src = project / "src"
 for entry in (src, project):
@@ -71,6 +79,7 @@ for entry in (src, project):
     if entry_text not in sys.path:
         sys.path.insert(0, entry_text)
 print("Project directory:", project)
+print("Source commit:", checked_out)
 '''
 
 INSTALL = '''import importlib.util
@@ -90,7 +99,7 @@ print("spbench", spbench.__version__)
 CONFIG = '''# These values clone the project on a fresh Colab runtime.
 # Leave ZIP_PATH and PROJECT_DIR empty.
 REPO_URL = "https://github.com/nazndev/long-context-attention-benchmark.git"
-REPO_COMMIT = "b261eb88bdd8f67486cdcfff0733e6d1bbc5ef77"
+REPO_COMMIT = "0930053f128229254d8b4609429c83e6ea1313fe"
 ZIP_PATH = ""
 PROJECT_DIR = ""
 '''
@@ -217,7 +226,7 @@ write(
         md("""
 # CSE598/EEE589 Project 05 — single-GPU baseline
 
-This notebook is independent of notebook 01. It detects the assigned CUDA device, selects BF16 or a separately labeled FP16, names the PyTorch SDPA backend that actually runs, and times forward and forward-plus-backward separately. It does not call the CPU schedule and it does not time Ring, DistFlashAttn, Ulysses, or USP. Without CUDA it records a skip.
+This notebook is independent of notebook 01. It distinguishes native BF16 hardware capability from PyTorch operation support, selects BF16 or a separately labeled FP16, verifies SDPA dispatch using profiler-visible ATen operators, and times forward and forward-plus-backward separately. Warmups and the configured independent repetitions are recorded separately. It does not call the CPU schedule or time distributed methods. Without CUDA it records a skip.
 
 ## Fresh Colab runtime
 
@@ -227,7 +236,9 @@ This notebook is independent of notebook 01. It detects the assigned CUDA device
 4. **Runtime → Run all.**
 5. Download the baseline ZIP from the last cell. If the manifest says `skipped_no_cuda`, no throughput was measured.
 
-The bounded lengths are 1024, 2048, 4096, 8192, and 16384. A longer length is a separate decision, not the default. FP16 results, if a T4 forces that dtype, stay labeled FP16.
+The bounded lengths are 1024, 2048, 4096, 8192, and 16384. A longer length is a separate decision, not the default. FP16 results, if a T4 forces that dtype, stay labeled FP16. Each repetition is a fresh subprocess with its own run ID; warmups are recorded separately and excluded from measured summaries.
+
+The saved historical output predates profiler verification. Its warnings say the memory-efficient SDPA kernel was runtime-disabled, so those archived rows do **not** establish which backend ran. Preserve that output as historical evidence; a fresh run must verify an ATen dispatch operator or withhold timing.
         """),
         md("## Configuration"),
         code(CONFIG),
@@ -255,8 +266,11 @@ for row in rows:
         code("""
 from spbench.baseline import sweep_subprocess
 manifest = sweep_subprocess(str(project / "configs" / "benchmark.yaml"), str(project / "results" / "raw" / "baseline"))
+print("source commit:", checked_out)
 print(manifest["support"].get("status"), manifest["support"].get("reason"))
 print("backend:", manifest["support"].get("backend"), "dtype:", manifest["support"].get("dtype"))
+print("verified operator:", manifest["support"].get("backend_operator"), "verification:", manifest["support"].get("backend_verification_scope"))
+print("independent repeats:", manifest["configured_independent_repeats"], "withheld rows:", manifest["withheld_rows"])
 print("GPU:", manifest["support"].get("gpu_names"), manifest["support"].get("gpu_architectures"))
 print("memory MiB total/free:", manifest["support"].get("gpu_memory_mib"), manifest["support"].get("gpu_free_mib"))
 for item in manifest.get("capacity", []):
@@ -275,14 +289,15 @@ for path in sorted((project / "results" / "raw" / "baseline").glob("*.jsonl")):
     frames.extend(read_jsonl(path))
 frame = pd.DataFrame(frames) if frames else pd.DataFrame()
 if frame.empty or "origin" not in frame.columns:
-    measured = frame.iloc[0:0]
+    measured_rows = frame.iloc[0:0]
 else:
-    measured = frame[(frame["origin"] == "measured") & (frame["status"] == "success")].copy()
-if measured.empty:
+    measured_rows = frame[frame["origin"] == "measured"].copy()
+measured_successes = measured_rows[measured_rows["status"] == "success"] if not measured_rows.empty else measured_rows
+if measured_successes.empty:
     print("No measured baseline rows. No throughput or memory figure was written.")
 else:
     figure_dir = project / "results" / "figures" / "measured"
-    for phase, group in measured.groupby("phase"):
+    for phase, group in measured_rows.groupby("phase"):
         plot_throughput(group, figure_dir / f"single_gpu_throughput_{phase}.png")
         plot_memory(group, figure_dir / f"single_gpu_memory_{phase}.png")
         print("Wrote measured figures for", phase, "from", len(group), "rows.")
@@ -355,8 +370,8 @@ if gpu_count < 2:
         code("""
 import subprocess
 import sys
-if gpu_count < 2:
-    print("Skipped torchrun. The gate above explains why.")
+if not launch:
+    print("Skipped torchrun. The GPU-count and dependency gate above explains why.")
 else:
     command = [
         sys.executable, "-m", "torch.distributed.run", "--standalone", f"--nproc-per-node={min(gpu_count, 2)}",
@@ -379,7 +394,7 @@ write(
         md("""
 # CSE598/EEE589 Project 05 — results and decision guide
 
-Load exported runs, check that hardware and dtype can be compared, and draw measured figures only from successful rows. Untested choices stay marked untested. This notebook does not declare a winning algorithm.
+Load exported runs, check that hardware and dtype can be compared, and draw measured figures only from successful rows. Single-GPU and distributed results are plotted separately. Untested choices stay marked untested. This notebook does not declare a winning algorithm.
         """),
         md("## Configuration"),
         code(CONFIG + '\nRESULTS_DIR = ""\n'),
@@ -412,24 +427,33 @@ if plan_path.is_file():
         md("## Measured plots, or an explicit skip"),
         code("""
 from spbench.plots import plot_memory, plot_throughput
-measured = pd.DataFrame()
+measured_rows = pd.DataFrame()
 if not frame.empty and "origin" in frame.columns:
-    measured = frame[(frame["origin"] == "measured") & (frame["status"] == "success")].copy()
+    measured_rows = frame[frame["origin"] == "measured"].copy()
+measured = measured_rows[measured_rows["status"] == "success"].copy() if not measured_rows.empty else measured_rows
 if measured.empty:
     print("No successful measured rows. Refusing to draw throughput or memory figures.")
 else:
-    group_keys = [name for name in ("dtype", "gpu_model", "topology") if name in measured.columns]
+    group_keys = [name for name in ("method", "variant", "dtype", "gpu_model", "gpu_architecture", "sdpa_backend", "topology", "nodes", "world_size", "ulysses_degree", "ring_degree", "placement", "phase", "batch_size", "heads", "head_dim", "seed", "git_commit", "source_tree_sha256") if name in measured.columns]
     comparable = measured.groupby(group_keys, dropna=False).size() if group_keys else pd.Series({"all": len(measured)})
     print("Comparable groups (do not pool across these keys):")
     print(comparable)
-    plot_throughput(measured, project / "results" / "figures" / "measured" / "throughput.png")
-    plot_memory(measured, project / "results" / "figures" / "measured" / "memory.png")
+    figure_dir = project / "results" / "figures" / "measured"
+    for label, method_rows in (("single_gpu", measured_rows[measured_rows["method"] == "single_gpu_sdpa"]), ("distributed", measured_rows[measured_rows["method"] != "single_gpu_sdpa"])):
+        if method_rows.empty:
+            continue
+        for phase, group in method_rows.groupby("phase", dropna=False):
+            throughput = plot_throughput(group, figure_dir / f"{label}_throughput_{phase}.png")
+            memory = plot_memory(group, figure_dir / f"{label}_memory_{phase}.png")
+            print(label, phase, "summary rows", throughput["plotted"], "withheld", throughput["withheld"], "memory withheld", memory["withheld"])
         """),
         md("## Decision guide status"),
         code("""
 guide = project / "reports" / "generated" / "decision_guide_status.md"
 guide.parent.mkdir(parents=True, exist_ok=True)
+from spbench.metrics import summarize_result_rows
 lines = ["# Decision guide status", ""]
+summaries, withheld = summarize_result_rows(measured_rows.to_dict(orient="records")) if not measured_rows.empty else ([], [])
 if measured.empty:
     lines.append(
         "No successful measured runs are loaded. "
@@ -439,14 +463,17 @@ if measured.empty:
 else:
     methods = sorted(set(measured["method"].astype(str)))
     distributed = [name for name in methods if name != "single_gpu_sdpa"]
-    lines.append(f"Loaded {len(measured)} successful measured rows.")
-    for column in ("method", "variant", "dtype", "gpu_model", "gpu_architecture", "topology", "phase"):
-        if column in measured.columns:
-            values = ", ".join(sorted(set(measured[column].dropna().astype(str))))
+    lines.append(f"Loaded {len(summaries)} comparable configuration summaries; {len(withheld)} rows or rank groups withheld.")
+    summary_frame = pd.DataFrame(summaries)
+    for column in ("method", "variant", "dtype", "gpu_model", "gpu_architecture", "sdpa_backend", "sdpa_backend_verification", "topology", "nodes", "world_size", "ulysses_degree", "ring_degree", "placement", "phase", "batch_size", "heads", "head_dim", "seed", "git_commit", "source_tree_sha256"):
+        if column in summary_frame.columns:
+            values = ", ".join(sorted(set(summary_frame[column].dropna().astype(str))))
             lines.append(f"- {column}: {values}")
-    if "global_sequence_length" in measured.columns:
-        lengths = ", ".join(str(int(value)) for value in sorted(set(measured["global_sequence_length"])))
+    if "global_sequence_length" in summary_frame.columns:
+        lengths = ", ".join(str(int(value)) for value in sorted(set(summary_frame["global_sequence_length"])))
         lines.append(f"- sequence lengths: {lengths}")
+    if "repeat_count" in summary_frame.columns:
+        lines.append("- independent repetitions per configuration: " + ", ".join(sorted(set(summary_frame["repeat_count"].astype(str)))))
     archives = sorted((project / "results").glob("baseline_evidence_*.zip"))
     if archives:
         lines.append(f"- local archive: results/{archives[-1].name}")
@@ -459,8 +486,8 @@ else:
         )
     else:
         lines.append(
-            "Inspect dtype, GPU model, and topology before comparing rows. "
-            "This notebook does not name a universal winner. Untested methods stay untested."
+            "Inspect dtype, GPU model, verified backend, topology, GPU count, sequence length, and phase before comparing summaries. "
+            "This notebook does not name a winner without actual comparable measurements. Untested methods stay untested."
         )
 text = "\\n".join(lines) + "\\n"
 guide.write_text(text)

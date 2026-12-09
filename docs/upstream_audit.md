@@ -41,6 +41,8 @@ Repository: `https://github.com/RulinShao/LightSeq`
 - there is no `pyproject.toml` or package init
 - the code was not copied into this project
 
+The adapter remains blocked by default. `probe_dependencies()` does not import LightSeq unless both `SPBENCH_DISTFLASHATTN_LICENSE_APPROVED=1` and a non-empty `SPBENCH_DISTFLASHATTN_LICENSE_APPROVAL_REFERENCE` are supplied. Package import success alone is never treated as licensing approval; no license is inferred or supplied by this project.
+
 Public entry point, from `lightseq_async_attn.py`:
 
 ```python

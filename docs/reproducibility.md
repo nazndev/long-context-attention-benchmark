@@ -30,20 +30,15 @@ Notebook execution status is in `STATUS.md`. A notebook cell that did not run on
 
 ## Fresh Google Colab runtime
 
-1. Open [Google Colab](https://colab.research.google.com/) and upload `notebooks/01_colab_setup_and_preliminary.ipynb` via **File → Upload notebook**.
-2. **Runtime → Change runtime type → GPU → Save.** The assigned accelerator is whatever Colab provides. This project does not require a specific GPU name for the preliminary notebook.
-3. On your computer, from this directory:
+All four notebooks share immutable full-SHA source pin `0930053f128229254d8b4609429c83e6ea1313fe`. Their setup cells fetch the repository, check out that exact commit detached from any branch, compare `HEAD` with the pin, and print the verified source SHA. Result rows record the source commit; single-GPU baseline rows also record the source-tree hash. A ZIP without `.git` metadata or a local directory at a different commit is rejected rather than silently attributed to the pinned source. Publish the feature branch containing this commit before running from Colab; until then the remote cannot fetch the pin.
 
-```bash
-zip -r spbench_phase1.zip . -x '.venv/*' -x '**/__pycache__/*' -x '.git/*'
-```
+1. Open the notebook from this repository in Colab.
+2. **Runtime → Change runtime type → GPU → Save.**
+3. Keep the repository URL and source pin unchanged.
+4. **Runtime → Run all.**
+5. Download the evidence archive before the runtime is deleted.
 
-4. Upload `spbench_phase1.zip` in the Colab file browser so the path is `/content/spbench_phase1.zip`.
-5. In the configuration cell set `ZIP_PATH = "/content/spbench_phase1.zip"`. Leave `REPO_URL` empty until a real remote and an immutable commit exist. Do not put credentials in the notebook.
-6. **Runtime → Run all.**
-7. Download the ZIP written under `results/` before the runtime is deleted.
-
-Repeat the upload and **Run all** separately for `notebooks/02_colab_single_gpu_baseline.ipynb`. Notebook 02 is the single-GPU baseline. If the runtime has no CUDA device, its manifest says `skipped_no_cuda` and it writes no throughput.
+Run Notebook 01, then Notebook 02, in separate fresh runtimes. Notebook 02 is the single-GPU baseline. If the runtime has no CUDA device, its manifest says `skipped_no_cuda` and it writes no throughput. Its fresh runs profile the selected scoped SDPA backend and require an expected ATen dispatch operator; otherwise the timing is withheld or an explicit verified fallback is recorded.
 
 Notebooks 03 and 04 are safe to open. Notebook 03 starts `torchrun` only when at least two CUDA devices are visible and the upstream import succeeds. Two Colab sessions are not a two-server Ethernet experiment.
 
@@ -87,3 +82,6 @@ The trace file must be unique per host. Profiling runs are not the timing runs.
 - CPU schedule checks and the analytical imbalance figure are not measurements.
 - BF16 and FP16 stay in separate tables.
 - A shorter successful length is not reported as the hardware maximum. See `spbench.capacity`.
+- Baseline warmup iterations and independent subprocess repetitions have distinct labels; each repetition gets a unique run ID. Summaries report per-run median/p95 and variability without pooling GPU models, dtypes, phases, or backends.
+- Distributed summaries require one successful row per rank for every iteration and use the maximum rank step time and maximum per-GPU peak memory. Incomplete rank groups and runs with a failure/OOM are withheld.
+- The saved historical T4 output predates backend verification and warns that memory-efficient SDPA was disabled. Its measurements remain historical evidence, but its exact backend is unverified.

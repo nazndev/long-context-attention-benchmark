@@ -13,7 +13,7 @@ Host for every command below: Apple M4, no NVIDIA GPU. Python 3.12 virtualenv `.
 | T1 | blocked | Adapters and `python -m spbench.benchmark` exist. On this host the command exits 2 and does not time Ring, DistFlashAttn, or Ulysses. | Successful runs from 2 GPUs upward, with a per-method capacity table and real OOM or censored status. No run IDs yet. |
 | T2 | blocked | Topology fields and the Nsight command builder are in the code. `scripts/preflight.sh` recorded that `nvidia-smi` is absent and refused to guess a NIC. | Matched PCIe and 100 GbE runs, verified transport, per-rank throughput and memory, and profiler traces. |
 | T3 | partial | Genuine USP is defined as both degrees greater than 1. CPU checks match dense attention for legal layouts. Zigzag query-owned pairs are exactly balanced: each rank owns \(c(S+1)\) pairs. `basic` + `ring_low` is rejected (132 matrix rows) because it is not causal. | A successful 4-GPU (or larger) hybrid run, and measured per-rank kernel time. The pair-count identity is not that measurement. |
-| D1 | partial | Plot functions refuse fixture rows. Notebook 04 drew throughput and memory figures from 100 successful Tesla T4 FP16 rows in `results/baseline_evidence_20261209T092245Z.zip`. | The same plots for Ring, DistFlashAttn, Ulysses, and USP. |
+| D1 | partial | Notebook 04 drew throughput and memory figures from the historical Tesla T4 FP16 baseline. Its saved warnings show that memory-efficient SDPA was runtime-disabled, so the exact backend for those rows is unverified. | Comparable, backend-verified results for Ring, DistFlashAttn, Ulysses, and USP. |
 | D2 | not_started | `reports/decision_guide.md` and `reports/generated/decision_guide_status.md` both say no choice can be made. | A 1–2 page PDF whose choices cite measured run IDs. |
 | P1 | partial | `reports/preliminary_findings.md`, `docs/upstream_audit.md`, CPU tests, dry-run, notebook 01 on Colab, and the T4 baseline ZIP from notebook 02. | Distributed GPU measurements. The Mac still has no CUDA device. |
 
@@ -21,19 +21,19 @@ Host for every command below: Apple M4, no NVIDIA GPU. Python 3.12 virtualenv `.
 
 | Check | Status | Evidence |
 | --- | --- | --- |
-| CPU tests pass | verified | `.venv/bin/python -m pytest -q` → 33 passed. The original 28 are classified in `docs/phase1_technical_review.md`. Five more lock the Colab baseline contract. |
-| Dry-run rejects illegal cases | verified | `results/processed/dry_run_matrix.json`. Counts: blocked 1144, duplicate 176, rejected 132, hypothetical 1144, planned 0. All 132 rejections are `usp/basic/ring_low`. |
+| CPU tests pass | verified | `.venv/bin/python -m pytest -q` → 56 passed after the stability changes. The original 28 are classified in `docs/phase1_technical_review.md`; added tests cover reliability fixes. |
+| Dry-run rejects illegal cases | verified | A temporary dry-run (saved historical `results/processed/dry_run_matrix.json` not overwritten) classified: blocked 1144, duplicate 176, rejected 132, hypothetical 1012, planned 0. All 132 rejections are `usp/basic/ring_low`; unapproved DistFlashAttn cases are not promoted to hypothetical. |
 | No fabricated GPU results | verified | The only measured GPU rows are the Colab T4 run in `results/baseline_evidence_20261209T092245Z.zip`. Those files are gitignored. No distributed timing was invented. |
 | Unresolved dependencies named | verified | `ring_flash_attn`, `lightseq`, `deepspeed`, `yunchang`, and `flash_attn` do not import. LightSeq has no license file. FlashAttention HEAD versus ring-flash-attention 0.1.8 is unresolved. |
-| Notebooks valid and executed locally | verified | nbformat validation passed. Local kernel `spbench-cpu` executed every code cell in all four notebooks with no cell error. |
+| Notebooks valid and statically checked | verified | nbformat validation and Python compilation passed for all code cells in the four updated notebooks. They were not re-executed locally after these edits. |
 | Colab package prepared | verified | `python3 scripts/make_colab_package.py` writes `spbench_colab.zip`. It omits `.venv`, `requirements-cpu-dev.txt`, and the internal research plan. |
-| Colab GPU execution | partial | Notebook 01 ran on a T4. Notebook 02 measured FP16 SDPA on a Tesla T4 through length 16384. Both archives are in `results/`. | Notebook 03 needs at least two GPUs and was not run. |
+| Colab GPU execution | partial | Notebook 01 ran on a T4. Notebook 02 measured FP16 SDPA on a Tesla T4 through length 16384 in both phases, with no OOM; capacity is censored at the grid cap. The saved output predates backend verification and warns that memory-efficient SDPA was disabled. | Notebook 03 needs at least two GPUs and was not run. Fresh Notebook 02 runs must verify the ATen operator and execute configured independent repetitions. |
 
 ## Commands and results
 
 ```text
 .venv/bin/python -m pytest -q
-33 passed
+56 passed
 
 .venv/bin/python -m torch.distributed.run --standalone --nproc-per-node=2 -m spbench.distributed_smoke
 gloo_smoke rank=0 world=2
@@ -93,7 +93,7 @@ Colab changes made after that review:
 
 No distributed GPU benchmark was started.
 
-Colab notebook 02 recorded FP16, the memory-efficient SDPA backend, synchronized timings, peak allocated memory, peak reserved memory, and a censored capacity at 16384 on a Tesla T4. Pending on the server: every distributed method, both topologies, overlap traces, and the multi-GPU capacity search.
+Colab notebook 02 recorded FP16 SDPA timings, memory, and a censored capacity at 16384 on a Tesla T4. Its saved warnings show that the memory-efficient backend was runtime-disabled, so the exact backend is unverified. Pending on the server: every distributed method, both topologies, overlap traces, and the multi-GPU capacity search.
 
 ## Later phases
 

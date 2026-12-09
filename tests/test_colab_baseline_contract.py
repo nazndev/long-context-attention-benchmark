@@ -1,5 +1,9 @@
 """Contracts for the Colab single-GPU path. These do not time a GPU."""
 
+import json
+import re
+from pathlib import Path
+
 from spbench.baseline import PHASES, capacity_from_attempts, sweep_commands
 from spbench.provenance import git_commit, torch_was_preserved
 from scripts.make_colab_package import should_pack
@@ -59,3 +63,34 @@ def test_colab_package_omits_internal_and_cpu_lock_files():
     assert should_pack("notebooks/02_colab_single_gpu_baseline.ipynb")
     assert should_pack("configs/benchmark.yaml")
     assert should_pack("STATUS.md")
+
+
+def test_colab_notebooks_use_one_verified_immutable_source_pin():
+    notebook_paths = sorted(Path("notebooks").glob("*.ipynb"))
+    assert len(notebook_paths) == 4
+    pins = set()
+    for path in notebook_paths:
+        notebook = json.loads(path.read_text(encoding="utf-8"))
+        sources = ["".join(cell.get("source", [])) for cell in notebook["cells"]]
+        config = next(source for source in sources if "REPO_COMMIT =" in source)
+        pin = re.search(r'REPO_COMMIT = "([0-9a-f]{40})"', config)
+        assert pin is not None, path
+        pins.add(pin.group(1))
+        bootstrap = next(source for source in sources if '"fetch"' in source)
+        assert '["git", "fetch", "origin"]' in bootstrap
+        assert "rev-parse" in bootstrap and "checked_out != REPO_COMMIT" in bootstrap
+        assert '["git", "fetch", "origin", "main"]' not in bootstrap
+    assert len(pins) == 1
+    generator = Path("scripts/build_notebooks.py").read_text(encoding="utf-8")
+    generator_pin = re.search(r'REPO_COMMIT = "([0-9a-f]{40})"', generator)
+    assert generator_pin is not None
+    assert pins == {generator_pin.group(1)}
+
+
+def test_distributed_notebook_checks_dependency_aware_launch_gate():
+    notebook = json.loads(Path("notebooks/03_distributed_gpu_experiments.ipynb").read_text())
+    sources = ["".join(cell.get("source", [])) for cell in notebook["cells"]]
+    launch_cell = next(source for source in sources if "NCCL launch permitted for Ring" in source)
+    worker_cell = next(source for source in sources if "Skipped torchrun" in source)
+    assert "if not launch:" in worker_cell
+    assert 'dependencies.get("ring_flash_attn", False)' in launch_cell

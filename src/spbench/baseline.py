@@ -303,6 +303,7 @@ def run_one_length(
     reserved = None
     verified_operator = None
     failure: Exception | None = None
+    failure_kind = "setup"
     try:
         query = generate_bshd(positions, batch, heads, head_dim, seed, "q").to(device=device, dtype=dtype)
         key = generate_bshd(positions, batch, heads, head_dim, seed, "k").to(device=device, dtype=dtype)
@@ -329,6 +330,7 @@ def run_one_length(
             query, key, value, support["backend"], phase, incoming
         )
         torch.cuda.empty_cache()
+        failure_kind = "warmup"
         for _ in range(int(config["warmup_iterations"])):
             torch.cuda.synchronize()
             started = time.perf_counter()
@@ -337,6 +339,7 @@ def run_one_length(
             warmup_times.append(time.perf_counter() - started)
         torch.cuda.synchronize()
         torch.cuda.reset_peak_memory_stats(device)
+        failure_kind = "measured"
         for _ in range(int(config["measured_iterations"])):
             torch.cuda.synchronize()
             started = time.perf_counter()
@@ -393,8 +396,12 @@ def run_one_length(
                 "status": status,
                 "error_reason": f"{type(failure).__name__}: {failure}",
                 "repeat": repeat_index,
-                "iteration": len(measured_times),
-                "iteration_kind": "measured" if len(warmup_times) == int(config["warmup_iterations"]) else "warmup",
+                "iteration": (
+                    len(warmup_times) if failure_kind == "warmup" else len(measured_times)
+                )
+                if failure_kind != "setup"
+                else None,
+                "iteration_kind": failure_kind,
                 "origin": "measured",
                 "gpu_model": torch.cuda.get_device_name(device),
             }
@@ -512,10 +519,11 @@ def sweep_commands(
 ) -> list[list[str]]:
     commands = []
     destination = Path(output_dir)
+    sweep_id = str(uuid.uuid4())
     for phase in PHASES:
         for length in lengths:
             for repeat in range(repetitions):
-                target = destination / f"baseline_{phase}_seq{length}_repeat{repeat:02d}.jsonl"
+                target = destination / f"baseline_{sweep_id}_{phase}_seq{length}_repeat{repeat:02d}.jsonl"
                 commands.append(
                     [
                         sys.executable,
@@ -569,9 +577,11 @@ def sweep_subprocess(config_path: str, output_dir: str) -> dict[str, Any]:
     config = load_config(config_path)
     destination = Path(output_dir)
     destination.mkdir(parents=True, exist_ok=True)
+    sweep_id = str(uuid.uuid4())
     public_support = {key: value for key, value in support.items() if key != "torch_dtype"}
     repetitions = int(config["independent_repeats"])
     manifest: dict[str, Any] = {
+        "sweep_id": sweep_id,
         "support": public_support,
         "configured_independent_repeats": repetitions,
         "lengths": [],
@@ -594,7 +604,7 @@ def sweep_subprocess(config_path: str, output_dir: str) -> dict[str, Any]:
         for length in lengths:
             length_failed = False
             for repeat in range(repetitions):
-                target = destination / f"baseline_{phase}_seq{length}_repeat{repeat:02d}.jsonl"
+                target = destination / f"baseline_{sweep_id}_{phase}_seq{length}_repeat{repeat:02d}.jsonl"
                 command = [
                     sys.executable,
                     "-m",

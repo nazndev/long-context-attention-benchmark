@@ -456,6 +456,7 @@ def test_baseline_sweep_runs_configured_repeats_and_preserves_oom(tmp_path, monk
 
     assert len(invoked) == 6
     assert {repeat for _phase, repeat, _path in invoked} == {0, 1, 2}
+    assert all(manifest["sweep_id"] in path.name for _phase, _repeat, path in invoked)
     oom_attempt = next(row for row in manifest["lengths"] if row["returncode"] == baseline.OOM_RETURN_CODE)
     oom_rows = read_jsonl(Path(oom_attempt["output"]))
     assert oom_rows[0]["status"] == "oom"

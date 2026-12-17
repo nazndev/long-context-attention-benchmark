@@ -209,6 +209,66 @@ def _call_adapter(case: Case, query, key, value, process_group):
     raise UnavailableBackend(f"no timed adapter for {case.method}")
 
 
+def _prepared_forward(case: Case, process_group):
+    """Build reusable modules once. The returned call still performs the attention work."""
+
+    if case.method == "ulysses":
+        from deepspeed.sequence.layer import DistributedAttention
+
+        from spbench.adapters.ulysses import _SdpaLocal
+
+        attention = DistributedAttention(
+            _SdpaLocal(),
+            process_group,
+            scatter_idx=2,
+            gather_idx=1,
+            validate_shards=True,
+        )
+
+        def run(query, key, value):
+            return attention(query, key, value, batch_dim_idx=0, causal=True, dropout_p=0.0)
+
+        return run
+    if case.method == "usp":
+        import torch.distributed as dist
+        from yunchang import LongContextAttention, set_seq_parallel_pg
+        from yunchang.kernels import AttnType
+
+        set_seq_parallel_pg(
+            int(case.ulysses_degree),
+            int(case.ring_degree),
+            dist.get_rank(),
+            dist.get_world_size(),
+            use_ulysses_low=(case.placement or "ulysses_low") == "ulysses_low",
+        )
+        attention = LongContextAttention(
+            scatter_idx=2,
+            gather_idx=1,
+            ring_impl_type=case.variant,
+            attn_type=AttnType.FA,
+        )
+
+        def run(query, key, value):
+            return attention(query, key, value, dropout_p=0.0, causal=True)
+
+        return run
+    if case.method == "distflashattn":
+        from async_communication import initialize_distributed
+
+        initialize_distributed()
+        adapter = ADAPTERS["distflashattn"]
+
+        def run(query, key, value):
+            return adapter.forward(query, key, value, True, initialize=False)
+
+        return run
+
+    def run(query, key, value):
+        return _call_adapter(case, query, key, value, process_group)
+
+    return run
+
+
 def run_worker(args, case: Case) -> int:
     """Time one launched rank. Iteration-boundary synchronizations stay outside the step."""
 
@@ -227,12 +287,18 @@ def run_worker(args, case: Case) -> int:
     warmup_iterations = int(config["warmup_iterations"])
     measured_iterations = int(config["measured_iterations"])
     seed = int(config["seed"])
+    from spbench.distributed_launch import assign_cuda_device, launch_configuration_errors
+
+    visible = torch.cuda.device_count()
+    problems = launch_configuration_errors(os.environ, visible)
+    if problems:
+        raise UnavailableBackend("; ".join(problems))
+    device_index = assign_cuda_device(os.environ, visible)
+    torch.cuda.set_device(device_index)
     dist.init_process_group(backend="nccl", timeout=timedelta(seconds=args.timeout_seconds))
     rank = dist.get_rank()
     try:
-        local_gpus = torch.cuda.device_count()
-        torch.cuda.set_device(rank % local_gpus)
-        device = torch.device("cuda", rank % local_gpus)
+        device = torch.device("cuda", device_index)
         props = torch.cuda.get_device_properties(device)
         with torch.cuda.device(device):
             pytorch_bf16_supported = bool(torch.cuda.is_bf16_supported())
@@ -258,15 +324,17 @@ def run_worker(args, case: Case) -> int:
             key.requires_grad_(True)
             value.requires_grad_(True)
 
+        forward = _prepared_forward(case, dist.group.WORLD)
+
         def one_step() -> None:
             if case.phase == "forward_backward":
                 for tensor in (query, key, value):
                     tensor.grad = None
-                output = _call_adapter(case, query, key, value, dist.group.WORLD)
+                output = forward(query, key, value)
                 (output * incoming).sum().backward()
             else:
                 with torch.no_grad():
-                    _call_adapter(case, query, key, value, dist.group.WORLD)
+                    forward(query, key, value)
 
         for _ in range(warmup_iterations):
             one_step()

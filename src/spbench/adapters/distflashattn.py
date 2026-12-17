@@ -36,6 +36,7 @@ class DistFlashAttnAdapter:
         key: torch.Tensor,
         value: torch.Tensor,
         causal: bool,
+        initialize: bool = True,
     ) -> torch.Tensor:
         approved, reason = distflashattn_license_approval()
         if not approved:
@@ -56,6 +57,7 @@ class DistFlashAttnAdapter:
         query_bhsd = query.transpose(1, 2).contiguous()
         key_bhsd = key.transpose(1, 2).contiguous()
         value_bhsd = value.transpose(1, 2).contiguous()
-        initialize_distributed()
+        if initialize:
+            initialize_distributed()
         output = attention(query_bhsd, key_bhsd, value_bhsd, True, 1.0 / math.sqrt(query.shape[-1]))
         return output.transpose(1, 2).contiguous()

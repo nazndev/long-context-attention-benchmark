@@ -1,0 +1,53 @@
+{
+  "host": "macOS-26.5.1-arm64-arm-64bit",
+  "git_commit": "20f8b9ec4691a5b2517857411048d3c522388887",
+  "required_ancestor": "20f8b9ec4691a5b2517857411048d3c522388887",
+  "required_ancestor_present": true,
+  "config_loads": true,
+  "config_error": "",
+  "cuda_adapter": {
+    "status": "BLOCKED",
+    "reason": "CUDA is not available. CPU schedule checks are not upstream CUDA results."
+  },
+  "gates": {
+    "G0": {
+      "status": "PASS",
+      "evidence": "HEAD=20f8b9ec4691a5b2517857411048d3c522388887; ancestor 20f8b9ec4691a5b2517857411048d3c522388887 present=True; config_loads=True"
+    },
+    "G1": {
+      "status": "PASS",
+      "evidence": "pytest was reported passed by the caller"
+    },
+    "G2": {
+      "status": "BLOCKED",
+      "evidence": "Single-GPU baseline evidence from Colab is historical and is not re-measured here.",
+      "action": "Re-run notebook 02 only when a new single-GPU measurement is required."
+    },
+    "G3": {
+      "status": "BLOCKED",
+      "evidence": "CUDA is not available in this process.",
+      "action": "Run the NCCL smoke and the length-128 pilots on the GPU server."
+    },
+    "G4": {
+      "status": "BLOCKED",
+      "evidence": "Genuine USP needs four GPUs and a passing CUDA correctness check.",
+      "action": "Run the USP cell only after four GPUs are visible and yunchang imports."
+    },
+    "G5": {
+      "status": "NOT_RUN",
+      "evidence": "No device trace from this process.",
+      "action": "Run nsys only after a timed configuration succeeds."
+    },
+    "G6": {
+      "status": "BLOCKED",
+      "evidence": "This process has not verified PCIe or 100 Gb Ethernet.",
+      "action": "Record nvidia-smi topo -m and the NIC link speed on the server."
+    },
+    "G7": {
+      "status": "BLOCKED",
+      "evidence": "Full experiments wait on G3, G4, G5, and G6.",
+      "action": "Do not launch the full matrix from this Mac."
+    }
+  },
+  "verdict": "SOFTWARE_READY_FOR_GPU_VALIDATION"
+}

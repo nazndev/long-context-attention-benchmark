@@ -71,3 +71,5 @@ them in successful summaries. Multi-node repetitions are not orchestrated; the e
 `torchrun --nnodes=2` command remains available for a single run.
 
 Details, licenses, and the commit pins are in `docs/upstream_audit.md` and `docs/reproducibility.md`.
+
+The Linux GPU sequence is `notebooks/05_server_gpu_steps.ipynb` and `docs/gpu_server_runbook.md`. NCCL checks use `python -m spbench.nccl_smoke` under torchrun. The Gloo module `spbench.distributed_smoke` is not that check. Local readiness, including gates that stay blocked without a GPU, is `python -m spbench.readiness`.

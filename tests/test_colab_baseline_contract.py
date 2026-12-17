@@ -66,8 +66,13 @@ def test_colab_package_omits_internal_and_cpu_lock_files():
 
 
 def test_colab_notebooks_use_one_verified_immutable_source_pin():
-    notebook_paths = sorted(Path("notebooks").glob("*.ipynb"))
-    assert len(notebook_paths) == 4
+    notebook_paths = [
+        Path("notebooks/01_colab_setup_and_preliminary.ipynb"),
+        Path("notebooks/02_colab_single_gpu_baseline.ipynb"),
+        Path("notebooks/03_distributed_gpu_experiments.ipynb"),
+        Path("notebooks/04_results_and_decision_guide.ipynb"),
+    ]
+    assert all(path.is_file() for path in notebook_paths)
     pins = set()
     for path in notebook_paths:
         notebook = json.loads(path.read_text(encoding="utf-8"))

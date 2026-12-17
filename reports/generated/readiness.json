@@ -1,6 +1,6 @@
 {
   "host": "macOS-26.5.1-arm64-arm-64bit",
-  "git_commit": "20f8b9ec4691a5b2517857411048d3c522388887",
+  "git_commit": "b79a0f36c2303b7f6b3f0887f6ac8c0e7e009be0",
   "required_ancestor": "20f8b9ec4691a5b2517857411048d3c522388887",
   "required_ancestor_present": true,
   "config_loads": true,
@@ -12,7 +12,7 @@
   "gates": {
     "G0": {
       "status": "PASS",
-      "evidence": "HEAD=20f8b9ec4691a5b2517857411048d3c522388887; ancestor 20f8b9ec4691a5b2517857411048d3c522388887 present=True; config_loads=True"
+      "evidence": "HEAD=b79a0f36c2303b7f6b3f0887f6ac8c0e7e009be0; ancestor 20f8b9ec4691a5b2517857411048d3c522388887 present=True; config_loads=True"
     },
     "G1": {
       "status": "PASS",

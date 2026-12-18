@@ -1,27 +1,32 @@
 {
   "host": "macOS-26.5.1-arm64-arm-64bit",
-  "git_commit": "b79a0f36c2303b7f6b3f0887f6ac8c0e7e009be0",
+  "git_commit": "0cf173b76b95c4103dfa869cfe794aca3655a69d",
   "required_ancestor": "20f8b9ec4691a5b2517857411048d3c522388887",
   "required_ancestor_present": true,
   "config_loads": true,
-  "config_error": "",
+  "pytest_exit": 0,
+  "pytest_log": "results/processed/pytest_corrective.log",
+  "software_problems": [],
   "cuda_adapter": {
     "status": "BLOCKED",
     "reason": "CUDA is not available. CPU schedule checks are not upstream CUDA results."
   },
+  "real_trace": {
+    "status": "NOT_RUN",
+    "reason": "nsys is not on PATH. Synthetic fixtures exercise the parser only."
+  },
   "gates": {
     "G0": {
       "status": "PASS",
-      "evidence": "HEAD=b79a0f36c2303b7f6b3f0887f6ac8c0e7e009be0; ancestor 20f8b9ec4691a5b2517857411048d3c522388887 present=True; config_loads=True"
+      "evidence": "HEAD=0cf173b76b95c4103dfa869cfe794aca3655a69d; ancestor 20f8b9ec4691a5b2517857411048d3c522388887 present=True; config_loads=True"
     },
     "G1": {
       "status": "PASS",
-      "evidence": "pytest was reported passed by the caller"
+      "evidence": "pytest exit 0 log=results/processed/pytest_corrective.log revision=0cf173b76b95c4103dfa869cfe794aca3655a69d"
     },
     "G2": {
       "status": "BLOCKED",
-      "evidence": "Single-GPU baseline evidence from Colab is historical and is not re-measured here.",
-      "action": "Re-run notebook 02 only when a new single-GPU measurement is required."
+      "evidence": "Single-GPU baseline evidence from Colab is historical and is not re-measured here."
     },
     "G3": {
       "status": "BLOCKED",
@@ -30,13 +35,11 @@
     },
     "G4": {
       "status": "BLOCKED",
-      "evidence": "Genuine USP needs four GPUs and a passing CUDA correctness check.",
-      "action": "Run the USP cell only after four GPUs are visible and yunchang imports."
+      "evidence": "Genuine USP needs four GPUs and a passing CUDA correctness report."
     },
     "G5": {
       "status": "NOT_RUN",
-      "evidence": "No device trace from this process.",
-      "action": "Run nsys only after a timed configuration succeeds."
+      "evidence": "nsys is not on PATH. Synthetic fixtures exercise the parser only."
     },
     "G6": {
       "status": "BLOCKED",

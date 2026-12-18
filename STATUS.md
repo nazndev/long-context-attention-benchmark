@@ -144,3 +144,5 @@ The all-to-all check no longer compares a rank with its own repeated tensor. Two
 | Real Nsight classification and NCCL | NOT_RUN / BLOCKED. This host has no NVIDIA GPU. |
 
 `python -m spbench.readiness` exits 1 when no pytest log is supplied. With the log above and exit 0, the software verdict is `SOFTWARE_READY_FOR_GPU_VALIDATION`. G3, G4, G5, G6, and G7 remain BLOCKED or NOT_RUN.
+
+The implementation commit is `07e8a4fba5bfe8d951d74e75bcafd9cd5e5f3d46`. Notebooks pin that commit from `0cf173b76b95c4103dfa869cfe794aca3655a69d`. `reports/generated/readiness.json` was generated at `0cf173b` after the pin, from `results/processed/pytest_corrective.log` with pytest exit 0. Notebook JSON, nbformat validation, and code-cell compilation were repeated after that pin commit.

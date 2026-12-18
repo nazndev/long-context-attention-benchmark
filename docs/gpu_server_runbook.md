@@ -1,6 +1,6 @@
 # GPU server runbook
 
-Use the `fix/final-gpu-readiness` branch. The server notebook checks that HEAD contains `07e8a4fba5bfe8d951d74e75bcafd9cd5e5f3d46` and that `tagged_receive_vector` and `evidence_problem` import. Do not install `requirements-cpu-dev.txt` on this machine.
+Use the `fix/final-gpu-readiness` branch. The server notebook checks that HEAD contains `7a7b9cc85f72574b02147f736ab6c449e677e9e1` and that `tagged_receive_vector` and `evidence_problem` import. Do not install `requirements-cpu-dev.txt` on this machine.
 
 ## 1. Checkout and the existing CUDA PyTorch
 

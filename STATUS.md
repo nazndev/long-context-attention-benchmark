@@ -152,3 +152,24 @@ The implementation commit is `07e8a4fba5bfe8d951d74e75bcafd9cd5e5f3d46`. Noteboo
 Kernel `mdnazmulhasannazim/03-kaggle-two-gpu` version 5 finished with status COMPLETE. Source commit `07e8a4fba5bfe8d951d74e75bcafd9cd5e5f3d46`. The session kept PyTorch `2.11.0+cu130`. Two Tesla T4 GPUs were visible, each compute capability 7.5 and 14911 MiB. `spbench.nccl_smoke` returned 0. `nccl-overall.json` records `backend=nccl`, `world=2`, `status=PASS`, `nccl_validated=true`. Both ranks passed all-reduce, all-gather, tagged all-to-all, the repeated all-to-all, and ring point-to-point. NCCL initialized rank 0 on cudaDev 0 and rank 1 on cudaDev 1, then selected SHM/direct between those devices. This is one Kaggle machine, not a 100 Gb Ethernet result, and it is not an attention timing.
 
 The optional FP16 Ulysses correctness attempt installed DeepSpeed 0.20.3 without changing the PyTorch identity and then exited 1. DeepSpeed 0.20.3 required its own process-group initialization. Ring Attention, DistFlashAttn, and USP were not started. Evidence: `results/kaggle_nccl_download/kaggle_two_gpu_evidence_20261218T042341Z.zip`.
+
+## Kaggle FP16 Ulysses on 2026-12-18
+
+DeepSpeed 0.20.3 `get_world_size` asserts that `deepspeed.comm.init_distributed` has run, even when a process group object is passed. That call, made after torchrun has already created the NCCL group, attaches a TorchBackend and does not call `torch.distributed.init_process_group` again. Kernel version 6 checked out `7a7b9cc` and passed NCCL and FP16 Ulysses correctness, then failed while writing timing rows because the CUDA UUID object was not JSON. No throughput was saved from that attempt. Evidence remains in `results/kaggle_ulysses_20261218/`.
+
+Kernel `mdnazmulhasannazim/03-kaggle-two-gpu` version 7 then checked out `a10eb51ac30a8620e86e6423515e1743b203d923` on a fresh session. PyTorch stayed `2.11.0+cu130`. Two Tesla T4 GPUs, compute capability 7.5, were visible. NCCL smoke returned 0 with `nccl_validated: true`. BF16 was not run. DistFlashAttn and USP were not run. `ring-flash-attn==0.1.8` has a pure-Python wheel for this interpreter and was not installed; the run is BLOCKED because FlashAttention kernels need compute capability 8.0 or newer.
+
+FP16 Ulysses correctness returned 0 at lengths 128, 256 and 512. Output, dQ, dK and dV were finite, within the 0.05 absolute tolerance against dense FP32, and the causal check passed. The optimizer step changed a parameter. These rows use attention backend `pytorch_sdpa`.
+
+The small benchmark then ran 5 warmups and 10 measured iterations for forward and forward-backward at those three lengths only. Median global tokens/s, using the maximum rank step, and peak memory on each rank:
+
+| Length | Phase | Median tokens/s | Peak allocated MiB | Peak reserved MiB |
+| --- | --- | --- | --- | --- |
+| 128 | forward | 82251.4 | 2.50 | 4 |
+| 128 | forward-backward | 36875.8 | 3.77 | 6 |
+| 256 | forward | 98551.8 | 5.00 | 6 |
+| 256 | forward-backward | 75420.5 | 7.53 | 28 |
+| 512 | forward | 323487.3 | 10.00 | 10 |
+| 512 | forward-backward | 129315.6 | 15.07 | 36 |
+
+Both ranks recorded the same peaks on this run. This is not a full matrix, not BF16, not Ring Attention, and not a two-server result. Archive: `results/kaggle_ulysses_v7/kaggle_two_gpu_evidence_20261218T044029Z.zip`.

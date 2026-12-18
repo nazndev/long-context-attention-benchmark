@@ -1,11 +1,11 @@
 {
   "host": "macOS-26.5.1-arm64-arm-64bit",
-  "git_commit": "0cf173b76b95c4103dfa869cfe794aca3655a69d",
+  "git_commit": "9222724649f4c060f63217bfcc31a13a50ca98ef",
   "required_ancestor": "20f8b9ec4691a5b2517857411048d3c522388887",
   "required_ancestor_present": true,
   "config_loads": true,
   "pytest_exit": 0,
-  "pytest_log": "results/processed/pytest_corrective.log",
+  "pytest_log": "results/processed/pytest_uuid_fix.log",
   "software_problems": [],
   "cuda_adapter": {
     "status": "BLOCKED",
@@ -18,11 +18,11 @@
   "gates": {
     "G0": {
       "status": "PASS",
-      "evidence": "HEAD=0cf173b76b95c4103dfa869cfe794aca3655a69d; ancestor 20f8b9ec4691a5b2517857411048d3c522388887 present=True; config_loads=True"
+      "evidence": "HEAD=9222724649f4c060f63217bfcc31a13a50ca98ef; ancestor 20f8b9ec4691a5b2517857411048d3c522388887 present=True; config_loads=True"
     },
     "G1": {
       "status": "PASS",
-      "evidence": "pytest exit 0 log=results/processed/pytest_corrective.log revision=0cf173b76b95c4103dfa869cfe794aca3655a69d"
+      "evidence": "pytest exit 0 log=results/processed/pytest_uuid_fix.log revision=9222724649f4c060f63217bfcc31a13a50ca98ef"
     },
     "G2": {
       "status": "BLOCKED",
@@ -52,5 +52,25 @@
       "action": "Do not launch the full matrix from this Mac."
     }
   },
-  "verdict": "SOFTWARE_READY_FOR_GPU_VALIDATION"
+  "verdict": "SOFTWARE_READY_FOR_GPU_VALIDATION",
+  "kaggle_evidence": {
+    "process": "not this Mac",
+    "changes_local_gates": false,
+    "kernel": "mdnazmulhasannazim/03-kaggle-two-gpu",
+    "kernel_version": 7,
+    "source_commit": "a10eb51ac30a8620e86e6423515e1743b203d923",
+    "torch": "2.11.0+cu130",
+    "gpus": "2 x Tesla T4, compute capability 7.5",
+    "nccl_smoke": "PASS",
+    "nccl_validated": true,
+    "bf16": "NOT_RUN",
+    "ring_attention": "BLOCKED",
+    "distflashattn": "NOT_RUN",
+    "usp": "NOT_RUN",
+    "cross_server": "NOT_RUN",
+    "ulysses_fp16_correctness": "success at 128, 256, and 512",
+    "ulysses_fp16_timing": "measured forward and forward-backward at 128, 256, and 512 only",
+    "earlier_ulysses_attempt": "kernel version 6 wrote no timing rows because the CUDA UUID was not JSON serializable",
+    "archive": "results/kaggle_ulysses_v7/kaggle_two_gpu_evidence_20261218T044029Z.zip"
+  }
 }

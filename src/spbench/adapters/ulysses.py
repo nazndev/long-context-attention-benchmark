@@ -47,19 +47,27 @@ class UlyssesAdapter:
             return Availability(False, f"deepspeed.sequence.layer.DistributedAttention is not importable ({type(exc).__name__}: {exc}).")
         return Availability(True, "DeepSpeed DistributedAttention imported and CUDA is visible.")
 
-    def forward(self, query, key, value, process_group, causal: bool = True):
+    def build(self, process_group):
+        """Attach DeepSpeed comm once, then return the BSHD DistributedAttention module."""
+
         require_cuda_distributed("DeepSpeed Ulysses")
+        from spbench.deepspeed_comm import ensure_deepspeed_comm
+
+        self.last_attachment = ensure_deepspeed_comm(process_group)
         try:
             from deepspeed.sequence.layer import DistributedAttention
         except Exception as exc:
             raise UnavailableBackend(
                 f"deepspeed.sequence.layer.DistributedAttention is not importable ({type(exc).__name__}: {exc})"
             ) from exc
-        attention = DistributedAttention(
+        return DistributedAttention(
             _SdpaLocal(),
             process_group,
             scatter_idx=2,
             gather_idx=1,
             validate_shards=True,
         )
+
+    def forward(self, query, key, value, process_group, causal: bool = True):
+        attention = self.build(process_group)
         return attention(query, key, value, batch_dim_idx=0, causal=causal, dropout_p=0.0)

@@ -33,7 +33,7 @@ UPSTREAM: dict[str, dict[str, str | None]] = {
         "date": "2026-11-24",
         "license": "Apache-2.0",
         "version": None,
-        "note": "DistributedAttention default gather_idx is 0. BSHD calls must pass gather_idx=1 and batch_dim_idx=0.",
+        "note": "DistributedAttention default gather_idx is 0. BSHD calls must pass gather_idx=1 and batch_dim_idx=0. Tag v0.20.3 requires deepspeed.comm.init_distributed after the existing torch process group; that call does not initialize torch.distributed again.",
     },
     "yunchang": {
         "url": "https://github.com/feifeibear/long-context-attention",

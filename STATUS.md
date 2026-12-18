@@ -146,3 +146,9 @@ The all-to-all check no longer compares a rank with its own repeated tensor. Two
 `python -m spbench.readiness` exits 1 when no pytest log is supplied. With the log above and exit 0, the software verdict is `SOFTWARE_READY_FOR_GPU_VALIDATION`. G3, G4, G5, G6, and G7 remain BLOCKED or NOT_RUN.
 
 The implementation commit is `07e8a4fba5bfe8d951d74e75bcafd9cd5e5f3d46`. Notebooks pin that commit from `0cf173b76b95c4103dfa869cfe794aca3655a69d`. `reports/generated/readiness.json` was generated at `0cf173b` after the pin, from `results/processed/pytest_corrective.log` with pytest exit 0. Notebook JSON, nbformat validation, and code-cell compilation were repeated after that pin commit.
+
+## Kaggle two-GPU NCCL check on 2026-12-18
+
+Kernel `mdnazmulhasannazim/03-kaggle-two-gpu` version 5 finished with status COMPLETE. Source commit `07e8a4fba5bfe8d951d74e75bcafd9cd5e5f3d46`. The session kept PyTorch `2.11.0+cu130`. Two Tesla T4 GPUs were visible, each compute capability 7.5 and 14911 MiB. `spbench.nccl_smoke` returned 0. `nccl-overall.json` records `backend=nccl`, `world=2`, `status=PASS`, `nccl_validated=true`. Both ranks passed all-reduce, all-gather, tagged all-to-all, the repeated all-to-all, and ring point-to-point. NCCL initialized rank 0 on cudaDev 0 and rank 1 on cudaDev 1, then selected SHM/direct between those devices. This is one Kaggle machine, not a 100 Gb Ethernet result, and it is not an attention timing.
+
+The optional FP16 Ulysses correctness attempt installed DeepSpeed 0.20.3 without changing the PyTorch identity and then exited 1. DeepSpeed 0.20.3 required its own process-group initialization. Ring Attention, DistFlashAttn, and USP were not started. Evidence: `results/kaggle_nccl_download/kaggle_two_gpu_evidence_20261218T042341Z.zip`.

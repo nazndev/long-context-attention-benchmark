@@ -238,17 +238,7 @@ def _prepared_forward(case: Case, process_group):
     """Build reusable modules once. The returned call still performs the attention work."""
 
     if case.method == "ulysses":
-        from deepspeed.sequence.layer import DistributedAttention
-
-        from spbench.adapters.ulysses import _SdpaLocal
-
-        attention = DistributedAttention(
-            _SdpaLocal(),
-            process_group,
-            scatter_idx=2,
-            gather_idx=1,
-            validate_shards=True,
-        )
+        attention = ADAPTERS["ulysses"].build(process_group)
 
         def run(query, key, value):
             return attention(query, key, value, batch_dim_idx=0, causal=True, dropout_p=0.0)

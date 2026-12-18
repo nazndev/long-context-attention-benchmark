@@ -108,7 +108,8 @@ def detect_hardware() -> dict[str, Any]:
             for index in range(info["cuda_device_count"]):
                 props = torch.cuda.get_device_properties(index)
                 info["gpu_names"].append(props.name)
-                info["gpu_uuids"].append(getattr(props, "uuid", None))
+                uuid = getattr(props, "uuid", None)
+                info["gpu_uuids"].append(None if uuid is None or isinstance(uuid, str) else str(uuid))
                 info["compute_capabilities"].append(f"{props.major}.{props.minor}")
                 info["gpu_architectures"].append(architecture_name(props.major, props.minor))
                 info["bf16_native_hardware_by_device"].append(

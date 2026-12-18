@@ -133,6 +133,18 @@ def test_benchmark_and_correctness_share_the_ulysses_builder():
     assert "_prepared_forward" in correctness
 
 
+def test_gpu_uuid_objects_become_json_strings():
+    from spbench.schema import json_scalar
+
+    class _CUuuid:
+        def __str__(self):
+            return "GPU-6544d014"
+
+    assert json_scalar(_CUuuid()) == "GPU-6544d014"
+    assert json_scalar("already") == "already"
+    assert json_scalar(None) is None
+
+
 def test_ring_attention_stays_blocked_on_t4_without_substitution():
     report = ring_attention_environment(7, 5, "3.13.16", "no matching distribution found for flash-attn")
     assert report["status"] == "BLOCKED"

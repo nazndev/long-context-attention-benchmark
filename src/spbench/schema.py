@@ -244,6 +244,14 @@ def _is_finite_number(value: int | float) -> bool:
         return False
 
 
+def json_scalar(value: Any) -> Any:
+    """Return a JSON value. Device UUID objects become strings."""
+
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    return str(value)
+
+
 def write_jsonl(path: str | Path, records: Iterable[dict[str, Any]]) -> None:
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)

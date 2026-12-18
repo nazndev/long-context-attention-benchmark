@@ -15,7 +15,7 @@ from spbench.config import load_config
 from spbench.errors import BenchmarkError, UnavailableBackend
 from spbench.hardware import architecture_name, detect_hardware, native_bf16_capable
 from spbench.provenance import provenance
-from spbench.schema import empty_record, write_jsonl
+from spbench.schema import empty_record, json_scalar, write_jsonl
 from spbench.upstream import upstream_commit_map
 
 
@@ -415,7 +415,7 @@ def run_worker(args, case: Case) -> int:
                         "distflashattn": "distflashattn",
                         "usp": "yunchang",
                     }[case.method],
-                    "gpu_uuid": getattr(props, "uuid", None),
+                    "gpu_uuid": json_scalar(getattr(props, "uuid", None)),
                     "correctness_report": args.correctness_report,
                     "local_rank": int(os.environ["LOCAL_RANK"]) if "LOCAL_RANK" in os.environ else rank,
                     "ulysses_degree": case.ulysses_degree,

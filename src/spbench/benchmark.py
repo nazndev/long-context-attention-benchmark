@@ -113,6 +113,28 @@ def refuse_or_prepare(args) -> Case:
     reasons = validate_case(case)
     if reasons:
         raise UnavailableBackend("invalid configuration: " + "; ".join(reasons))
+    if not getattr(args, "diagnostic", False):
+        from spbench.correctness import matching_evidence
+
+        found = matching_evidence(
+            getattr(args, "correctness_dir", "results/correctness"),
+            method=case.method,
+            variant=case.variant,
+            world_size=case.world_size,
+            sequence_length=case.global_sequence_length,
+            dtype=case.dtype,
+            placement=case.placement or "ulysses_low",
+            phase=case.phase,
+        )
+        if found is None:
+            raise UnavailableBackend(
+                "Refusing to measure without a matching successful CUDA correctness report. "
+                "Run python -m spbench.cuda_correctness for this case first. "
+                "--diagnostic is a smoke measurement and is excluded from research plots."
+            )
+        args.correctness_report = found[1]
+    else:
+        args.correctness_report = None
     hardware = detect_hardware()
     if not hardware["cuda_available"]:
         raise UnavailableBackend(
@@ -146,7 +168,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repeat-index", type=int, default=0)
     parser.add_argument("--run-id", default=None)
     parser.add_argument("--timeout-seconds", type=int, default=180)
+    parser.add_argument("--correctness-dir", default="results/correctness")
+    parser.add_argument("--diagnostic", action="store_true")
     args = parser.parse_args(argv)
+    args.correctness_report = None
     try:
         case = refuse_or_prepare(args)
     except (BenchmarkError, UnavailableBackend) as exc:
@@ -326,7 +351,13 @@ def run_worker(args, case: Case) -> int:
 
         forward = _prepared_forward(case, dist.group.WORLD)
 
+        from spbench.profiling import nvtx_range
+
         def one_step() -> None:
+            with nvtx_range("spbench_iteration"):
+                _one_step_body()
+
+        def _one_step_body() -> None:
             if case.phase == "forward_backward":
                 for tensor in (query, key, value):
                     tensor.grad = None
@@ -386,6 +417,17 @@ def run_worker(args, case: Case) -> int:
                     "cuda_driver_version": runtime.get("cuda_driver_version"),
                     "nccl_version": runtime.get("nccl_version"),
                     "verified_transport": None,
+                    "topology": case.topology,
+                    "placement": case.placement,
+                    "attention_backend": {
+                        "ring": "flash_attn",
+                        "ulysses": "pytorch_sdpa",
+                        "distflashattn": "distflashattn",
+                        "usp": "yunchang",
+                    }[case.method],
+                    "gpu_uuid": getattr(props, "uuid", None),
+                    "correctness_report": args.correctness_report,
+                    "local_rank": int(os.environ["LOCAL_RANK"]) if "LOCAL_RANK" in os.environ else rank,
                     "ulysses_degree": case.ulysses_degree,
                     "ring_degree": case.ring_degree,
                     "global_sequence_length": case.global_sequence_length,
@@ -417,7 +459,7 @@ def run_worker(args, case: Case) -> int:
                     "overlap_fraction": None,
                     "valid_causal_pairs": valid_pairs,
                     "trace_path": None,
-                    "origin": "measured",
+                    "origin": "diagnostic" if args.diagnostic else "measured",
                 }
             )
             records.append(record)
@@ -429,6 +471,11 @@ def run_worker(args, case: Case) -> int:
             destination = Path("results/raw") / run_id_box[0] / f"rank{rank}.jsonl"
         write_jsonl(destination, records)
         return 0
+    except RuntimeError as exc:
+        if "out of memory" in str(exc).lower():
+            print(f"CUDA_OOM rank={rank} {exc}")
+            return 3
+        raise
     finally:
         if dist.is_initialized():
             dist.destroy_process_group()

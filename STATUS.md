@@ -125,3 +125,22 @@ Checks executed for this follow-up on the macOS CPU-only development host:
 | Two-rank Gloo smoke test | Passed with explicit IPv4 loopback rendezvous (`GLOO_SOCKET_IFNAME=lo0`). A `--standalone` attempt stalled on this host while logging IPv6 reverse-lookup warnings. This is not NCCL or GPU validation. |
 
 No GPU benchmark, NCCL validation, or performance measurement was run for this follow-up.
+
+## Corrective pass on 2026-12-18
+
+The all-to-all check no longer compares a rank with its own repeated tensor. Two ranks that send `[1, 1]` and `[2, 2]` are expected to receive `[1, 2]`. The tagged payload `1000 * source + destination` is checked by the same function under Gloo and, on the server, under NCCL. Gloo reports `nccl_validated: false`.
+
+`spbench.benchmark` rejects a research measurement unless `results/correctness` contains a matching successful report from `spbench.cuda_correctness`. `--diagnostic` rows are excluded from measured figures. On this Mac, `python -m spbench.cuda_correctness --method ring --seq-len 128` exits 2 with status BLOCKED.
+
+`spbench.sweep --execute` does not launch unless `--authorize` is present, and the default `--max-launches 1` refuses a wider selection. The dry-run was not a launch.
+
+| Check | Result |
+| --- | --- |
+| `.venv/bin/python -m pytest -q` | Exit 0. 129 tests. Log: `results/processed/pytest_corrective.log`. Includes two-rank and four-rank Gloo collective checks and a negative exchange. |
+| `.venv/bin/python -m compileall -q src scripts tests` | Exit 0. |
+| Six notebooks: JSON parse, `nbformat.validate`, code-cell `compile` | All passed, including `notebooks/05_server_gpu_steps.ipynb`. |
+| `.venv/bin/python -m spbench.sweep --config configs/benchmark.yaml --dry-run --output results/processed/dry_run_corrective.json` | Exit 0. blocked 1144, duplicate 176, rejected 132. No planned row and no launch. |
+| `bash scripts/prepare_server_env.sh` | Exit 2. CUDA PyTorch is not available. The CPU lockfile was not installed. |
+| Real Nsight classification and NCCL | NOT_RUN / BLOCKED. This host has no NVIDIA GPU. |
+
+`python -m spbench.readiness` exits 1 when no pytest log is supplied. With the log above and exit 0, the software verdict is `SOFTWARE_READY_FOR_GPU_VALIDATION`. G3, G4, G5, G6, and G7 remain BLOCKED or NOT_RUN.

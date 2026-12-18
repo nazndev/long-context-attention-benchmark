@@ -102,6 +102,8 @@ def _comparison_columns(frame: pd.DataFrame) -> list[str]:
             "ulysses_degree",
             "ring_degree",
             "placement",
+            "attention_backend",
+            "gpu_uuid",
             "phase",
             "batch_size",
             "heads",

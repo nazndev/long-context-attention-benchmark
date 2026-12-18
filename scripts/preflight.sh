@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Record the machine. Missing NVIDIA tools are reported; they are not treated as PCIe or Ethernet.
 set -u
+mkdir -p results/processed results/raw results/correctness results/figures
 echo "=== date ==="
 date -u
 echo "=== uname ==="

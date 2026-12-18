@@ -70,6 +70,12 @@ OPTIONAL_FIELDS: tuple[str, ...] = (
     "sdpa_backend_fallback",
     "rank_aggregation",
     "rank_count",
+    "topology",
+    "placement",
+    "attention_backend",
+    "gpu_uuid",
+    "correctness_report",
+    "local_rank",
 )
 
 PROVENANCE_FIELDS: tuple[str, ...] = (

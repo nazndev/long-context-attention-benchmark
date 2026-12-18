@@ -113,7 +113,14 @@ def notebook(cells):
 
 def write(name, cells):
     path = ROOT / "notebooks" / name
-    nbformat.write(notebook(cells), path)
+    document = notebook(cells)
+    nbformat.validate(document)
+    for index, cell in enumerate(document.cells):
+        if cell.cell_type == "code":
+            compile(cell.source, f"{name}:cell{index}", "exec")
+    nbformat.write(document, path)
+    loaded = nbformat.read(path, as_version=4)
+    nbformat.validate(loaded)
     print("wrote", path)
 
 

@@ -58,6 +58,7 @@ def detect_hardware() -> dict[str, Any]:
         "cuda_available": False,
         "cuda_device_count": 0,
         "gpu_names": [],
+        "gpu_uuids": [],
         "compute_capabilities": [],
         "gpu_architectures": [],
         "gpu_memory_mib": [],
@@ -107,6 +108,7 @@ def detect_hardware() -> dict[str, Any]:
             for index in range(info["cuda_device_count"]):
                 props = torch.cuda.get_device_properties(index)
                 info["gpu_names"].append(props.name)
+                info["gpu_uuids"].append(getattr(props, "uuid", None))
                 info["compute_capabilities"].append(f"{props.major}.{props.minor}")
                 info["gpu_architectures"].append(architecture_name(props.major, props.minor))
                 info["bf16_native_hardware_by_device"].append(
@@ -146,6 +148,24 @@ def detect_hardware() -> dict[str, Any]:
     return info
 
 
+def verified_transport_from_evidence(evidence: dict[str, Any] | None) -> str | None:
+    """Return a transport label only when a recorded command output supports it.
+
+    A missing topo or ethtool capture stays null. This function does not guess PCIe or 100 GbE.
+    """
+
+    if not evidence:
+        return None
+    if evidence.get("source") not in {"nvidia-smi topo -m", "ethtool"}:
+        return None
+    if not evidence.get("command_output"):
+        return None
+    observed = evidence.get("observed")
+    if observed not in {"PCIe", "NVLink", "100GbE"}:
+        return None
+    return str(observed)
+
+
 def hypothetical_server_hardware() -> dict[str, Any]:
     """The allocation requested in the preliminary report. This is not a detected machine."""
 
@@ -164,6 +184,7 @@ def hypothetical_server_hardware() -> dict[str, Any]:
         "cuda_available": True,
         "cuda_device_count": 8,
         "gpu_names": ["hypothetical-matched-nvidia-gpu"] * 8,
+        "gpu_uuids": [],
         "compute_capabilities": [],
         "gpu_architectures": [],
         "gpu_memory_mib": [],

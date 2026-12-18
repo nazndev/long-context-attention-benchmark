@@ -5,17 +5,15 @@ CSE598/EEE589 Project 05. Compare Ring Attention, DistFlashAttn, DeepSpeed Ulyss
 ## Current validation and measurement status
 
 - CPU validation is complete; see `STATUS.md` for the latest test results.
-- A single-GPU Tesla T4 FP16 SDPA baseline was measured for sequence lengths 1024, 2048, 4096, 8192, and 16384, in forward and forward-plus-backward phases.
-- No OOM occurred within that tested range. Since 16384 is the configured single-GPU grid limit, capacity is **censored at the grid limit**, not a hardware maximum.
-- The saved historical T4 output warns that the memory-efficient SDPA kernel was runtime-disabled. Those archived timings remain measured SDPA results, but their exact backend is unverified; they must not be described as verified memory-efficient SDPA.
-- New runs verify the observed PyTorch ATen SDPA dispatch operator. If the selected backend cannot be verified, timings are withheld or an explicit verified fallback is recorded.
-- Ring Attention, DistFlashAttn, DeepSpeed Ulysses, and USP still require distributed GPU measurements. The distributed benchmark is not complete.
+- A single-GPU Tesla T4 FP16 SDPA baseline was measured for sequence lengths 1024, 2048, 4096, 8192, and 16384, in forward and forward-plus-backward phases. No OOM occurred. Capacity is censored at that grid limit, not a hardware maximum.
+- Kaggle, two Tesla T4s, commit `a10eb51ac30a8620e86e6423515e1743b203d923`: NCCL smoke passed, and FP16 DeepSpeed Ulysses correctness plus small forward and forward-backward timings passed at lengths 128, 256, and 512. That is not the bf16 research grid.
+- Ring Attention, DistFlashAttn, USP, Nsight overlap, and two-server 100 Gb Ethernet have not passed.
 
 `reports/preliminary_findings.md` separates analytical checks, measured evidence, and pending work.
 
 ## Run notebooks 01 and 02 on a fresh Colab GPU runtime
 
-All four Colab notebooks use the same immutable source commit pin: `0930053f128229254d8b4609429c83e6ea1313fe`. Setup checks out that exact commit, verifies `HEAD`, and prints it; source archives without Git metadata are rejected because their revision cannot be verified. Publish the feature branch containing this commit before running the notebooks from Colab so `origin` can fetch the pinned revision.
+Colab, Kaggle, and the server notebook pin the immutable implementation commit `a10eb51ac30a8620e86e6423515e1743b203d923`. That commit is an ancestor of release tag `v1.0.0-gpu-pilot`. The notebooks do not pin the tag commit. Setup checks out the implementation commit, verifies `HEAD`, and prints it.
 
 ### Notebook 01
 
@@ -55,21 +53,20 @@ python3.12 -m venv .venv
 
 The benchmark command exits 2 on this machine and writes a blocked record if `--output` is set. It does not fall back to dense attention.
 
-## Server commands, after approval
+## GPU server pilot
+
+Clone the release tag. Do not install `requirements-cpu-dev.txt`.
 
 ```bash
-bash scripts/preflight.sh
-bash scripts/run_single_node.sh
+git clone https://github.com/nazndev/long-context-attention-benchmark.git
+cd long-context-attention-benchmark
+git checkout v1.0.0-gpu-pilot
+bash scripts/prepare_server_env.sh
+PRECISION=fp16 METHOD=ulysses NPROC=2 SEQ=128 PHASE=forward bash scripts/run_gpu_pilot.sh
 ```
 
-`run_single_node.sh` exits 2 when `nvidia-smi` is missing. The two-node script also requires `MASTER_ADDR`, `MASTER_PORT`, `NODE_RANK`, and `NCCL_SOCKET_IFNAME`.
+`scripts/run_gpu_pilot.sh` checks CUDA PyTorch, records `nvidia-smi` and topology, runs the NCCL smoke, runs correctness, and only then times one case. It does not start the full matrix. Two-GPU, four-GPU, and two-server commands are in `docs/gpu_server_runbook.md`.
 
-For configured independent repetitions on one node, use
-`python -m spbench.distributed_repeats --nproc-per-node=2 --method ring --seq-len 4096 --phase forward_backward`.
-The command runs repetitions sequentially and records failed or incomplete attempts without including
-them in successful summaries. Multi-node repetitions are not orchestrated; the existing direct
-`torchrun --nnodes=2` command remains available for a single run.
+`scripts/run_single_node.sh` and `python -m spbench.sweep --execute` are not the first command. The sweep refuses a selection larger than `--max-launches` (default 1) and refuses multi-node work without `--allow-multi-node` and a real master address. `spbench.distributed_repeats` does not orchestrate multi-node repetitions.
 
-Details, licenses, and the commit pins are in `docs/upstream_audit.md` and `docs/reproducibility.md`.
-
-The Linux GPU sequence is `notebooks/05_server_gpu_steps.ipynb` and `docs/gpu_server_runbook.md`. NCCL checks use `python -m spbench.nccl_smoke` under torchrun. The Gloo module `spbench.distributed_smoke` is not that check. Local readiness, including gates that stay blocked without a GPU, is `python -m spbench.readiness`.
+Details and licenses are in `docs/upstream_audit.md` and `docs/reproducibility.md`.

@@ -30,7 +30,7 @@ Notebook execution status is in `STATUS.md`. A notebook cell that did not run on
 
 ## Fresh Google Colab runtime
 
-All four notebooks share immutable full-SHA source pin `0930053f128229254d8b4609429c83e6ea1313fe`. Their setup cells fetch the repository, check out that exact commit detached from any branch, compare `HEAD` with the pin, and print the verified source SHA. Result rows record the source commit; single-GPU baseline rows also record the source-tree hash. A ZIP without `.git` metadata or a local directory at a different commit is rejected rather than silently attributed to the pinned source. Publish the feature branch containing this commit before running from Colab; until then the remote cannot fetch the pin.
+All four notebooks share immutable full-SHA source pin `a10eb51ac30a8620e86e6423515e1743b203d923`. Their setup cells fetch the repository, check out that exact commit detached from any branch, compare `HEAD` with the pin, and print the verified source SHA. Result rows record the source commit; single-GPU baseline rows also record the source-tree hash. A ZIP without `.git` metadata or a local directory at a different commit is rejected rather than silently attributed to the pinned source. Publish the feature branch containing this commit before running from Colab; until then the remote cannot fetch the pin.
 
 1. Open the notebook from this repository in Colab.
 2. **Runtime → Change runtime type → GPU → Save.**

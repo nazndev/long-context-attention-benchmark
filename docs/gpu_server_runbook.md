@@ -1,6 +1,6 @@
 # GPU server runbook
 
-Release tag `v1.0.0-gpu-pilot` on branch `release/gpu-benchmark-v1`. The notebooks pin implementation commit `a10eb51ac30a8620e86e6423515e1743b203d923`, which this tag contains. They do not pin the tag commit. The server notebook checks that HEAD contains that implementation commit and that `tagged_receive_vector` and `evidence_problem` import. Do not install `requirements-cpu-dev.txt` on this machine.
+Release tag `v1.0.0-gpu-pilot` on branch `release/gpu-benchmark-v1`. The notebooks pin implementation commit `92b4f2485a824597235bdd17c3c9d6b542a4a998`, which this tag contains. They do not pin the tag commit. The server notebook checks that HEAD contains that implementation commit and that `tagged_receive_vector` and `evidence_problem` import. Do not install `requirements-cpu-dev.txt` on this machine.
 
 Hardware that has already produced evidence: one Colab Tesla T4 for the FP16 SDPA baseline, and one Kaggle machine with two Tesla T4s for NCCL and FP16 Ulysses at lengths 128, 256, and 512. Ring Attention, DistFlashAttn, USP, bf16 distributed timing, Nsight traces, and two-server runs are still pending. DeepSpeed 0.20.3 is the comm API that passed on Kaggle with PyTorch 2.11.0+cu130. Other DeepSpeed builds are unvalidated candidates. LightSeq stays uninstalled until the instructor approves the license in writing.
 

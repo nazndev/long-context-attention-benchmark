@@ -14,7 +14,7 @@ CSE598/EEE589 Project 05. Compare Ring Attention, DistFlashAttn, DeepSpeed Ulyss
 
 ## Run notebooks 01 and 02 on a fresh Colab GPU runtime
 
-Colab, Kaggle, and the server notebook pin one immutable implementation commit. Setup checks out that commit, verifies `HEAD`, and prints it. Do not replace the pin with a branch name.
+Colab, Kaggle, and the server notebook pin the immutable implementation commit `92b4f2485a824597235bdd17c3c9d6b542a4a998`. Setup checks out that commit, verifies `HEAD`, and prints it. Do not replace the pin with a branch name.
 
 ### Notebook 01
 

@@ -99,7 +99,7 @@ print("spbench", spbench.__version__)
 CONFIG = '''# These values clone the project on a fresh Colab runtime.
 # Leave ZIP_PATH and PROJECT_DIR empty.
 REPO_URL = "https://github.com/nazndev/long-context-attention-benchmark.git"
-REPO_COMMIT = "a10eb51ac30a8620e86e6423515e1743b203d923"
+REPO_COMMIT = "92b4f2485a824597235bdd17c3c9d6b542a4a998"
 ZIP_PATH = ""
 PROJECT_DIR = ""
 '''

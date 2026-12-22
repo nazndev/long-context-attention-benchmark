@@ -24,6 +24,10 @@ CSE598_Project_*Research_Plan*.yaml
 # Generated upload archives and secret-bearing local files.
 spbench_colab.zip
 results/*.zip
+results/kaggle_*/
+remote_notebooks/
+reports/CSE598_Project05_*.zip
+reports/versions/
 .env
 .env.*
 *.pem

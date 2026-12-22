@@ -1,0 +1,3340 @@
+{
+  "date": "2026-12-22",
+  "source_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+  "notebook_commit": "d5669d5df14e6132a10521bbeae9602c5262a95f",
+  "archives": {
+    "phase1": {
+      "path": "results/phase1_evidence_20261222T081432Z.zip",
+      "sha256": "35b9bb2444451d8bf4d609c19476efa3c24297a17cbbed0336bb6d1b43d7a05a"
+    },
+    "colab": {
+      "path": "results/baseline_evidence_20261222T084402Z.zip",
+      "sha256": "4132485b6825af9b47164d13805be1457d99b195f97add526ba5cedab353a6bc"
+    },
+    "kaggle": {
+      "path": "results/kaggle_ulysses_20261222_rerun/kaggle_two_gpu_evidence_20261222T104755Z.zip",
+      "sha256": "bdc7b9177cf5d88feb896ca1911fe4d5f1e1bc87e2fc985b6fa2e66b88e51eb3"
+    },
+    "kaggle_incomplete_first_attempt": {
+      "path": "results/kaggle_ulysses_20261222/kaggle_two_gpu_evidence_20261222T092928Z.zip",
+      "sha256": "9781b6bdd73067bc1c6fc6d5d0cbf9e9966e9651ce6c0ebedcb3add31e1f45a2"
+    }
+  },
+  "colab_measured": [
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 128,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        505680.79046504595,
+        890781.5125094256,
+        690956.585114104
+      ],
+      "across_repeat_median_tokens_per_second": 690956.585114104,
+      "across_repeat_min_tokens_per_second": 505680.79046504595,
+      "across_repeat_max_tokens_per_second": 890781.5125094256,
+      "across_repeat_cv": 0.22600270793986937,
+      "pooled_median_tokens_per_second": 672349.7013564324,
+      "pooled_p25_tokens_per_second": 601770.1836316799,
+      "pooled_p75_tokens_per_second": 873517.542154477,
+      "across_repeat_median_step_seconds": 0.00018582950001189147,
+      "peak_allocated_mib": 2.0009765625,
+      "peak_reserved_mib": 4.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 256,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        1352362.325461511,
+        1322030.9572096986,
+        1430116.3279140801
+      ],
+      "across_repeat_median_tokens_per_second": 1352362.325461511,
+      "across_repeat_min_tokens_per_second": 1322030.9572096986,
+      "across_repeat_max_tokens_per_second": 1430116.3279140801,
+      "across_repeat_cv": 0.03327026799159239,
+      "pooled_median_tokens_per_second": 1350717.0234838626,
+      "pooled_p25_tokens_per_second": 1282214.575292511,
+      "pooled_p75_tokens_per_second": 1418441.5949876236,
+      "across_repeat_median_step_seconds": 0.00018929850000404258,
+      "peak_allocated_mib": 4.0009765625,
+      "peak_reserved_mib": 6.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 512,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        1133860.8740084572,
+        1436871.671600644,
+        1387727.7567294505
+      ],
+      "across_repeat_median_tokens_per_second": 1387727.7567294505,
+      "across_repeat_min_tokens_per_second": 1133860.8740084572,
+      "across_repeat_max_tokens_per_second": 1436871.671600644,
+      "across_repeat_cv": 0.10063140083061332,
+      "pooled_median_tokens_per_second": 1373436.3694584253,
+      "pooled_p25_tokens_per_second": 1168552.9981629448,
+      "pooled_p75_tokens_per_second": 1435022.251199679,
+      "across_repeat_median_step_seconds": 0.00036894849999669077,
+      "peak_allocated_mib": 8.0009765625,
+      "peak_reserved_mib": 22.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 1024,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        1075205.4812836759,
+        1144765.0588210518,
+        1141365.003567316
+      ],
+      "across_repeat_median_tokens_per_second": 1141365.003567316,
+      "across_repeat_min_tokens_per_second": 1075205.4812836759,
+      "across_repeat_max_tokens_per_second": 1144765.0588210518,
+      "across_repeat_cv": 0.02857739066337727,
+      "pooled_median_tokens_per_second": 1132582.5640084338,
+      "pooled_p25_tokens_per_second": 1097714.1924342336,
+      "pooled_p75_tokens_per_second": 1148551.6453107344,
+      "across_repeat_median_step_seconds": 0.0008971894999945107,
+      "peak_allocated_mib": 16.0009765625,
+      "peak_reserved_mib": 22.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 2048,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        736366.4610009685,
+        726099.29478235,
+        1059321.32534748
+      ],
+      "across_repeat_median_tokens_per_second": 736366.4610009685,
+      "across_repeat_min_tokens_per_second": 726099.29478235,
+      "across_repeat_max_tokens_per_second": 1059321.32534748,
+      "across_repeat_cv": 0.18405895530023764,
+      "pooled_median_tokens_per_second": 737841.9224571586,
+      "pooled_p25_tokens_per_second": 731014.7899353448,
+      "pooled_p75_tokens_per_second": 1027243.634055329,
+      "across_repeat_median_step_seconds": 0.0027812244999836366,
+      "peak_allocated_mib": 32.0009765625,
+      "peak_reserved_mib": 42.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 4096,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        407196.7064380875,
+        406132.19653203967,
+        402723.0015241833
+      ],
+      "across_repeat_median_tokens_per_second": 406132.19653203967,
+      "across_repeat_min_tokens_per_second": 402723.0015241833,
+      "across_repeat_max_tokens_per_second": 407196.7064380875,
+      "across_repeat_cv": 0.00470744187247594,
+      "pooled_median_tokens_per_second": 406132.19653203967,
+      "pooled_p25_tokens_per_second": 403021.0940886138,
+      "pooled_p75_tokens_per_second": 407927.3478601306,
+      "across_repeat_median_step_seconds": 0.010085390499995128,
+      "peak_allocated_mib": 64.0009765625,
+      "peak_reserved_mib": 66.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 8192,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        368772.0777771028,
+        367562.6468991028,
+        368761.2189580209
+      ],
+      "across_repeat_median_tokens_per_second": 368761.2189580209,
+      "across_repeat_min_tokens_per_second": 367562.6468991028,
+      "across_repeat_max_tokens_per_second": 368772.0777771028,
+      "across_repeat_cv": 0.001540831954669071,
+      "pooled_median_tokens_per_second": 367955.155141765,
+      "pooled_p25_tokens_per_second": 366044.4083365274,
+      "pooled_p75_tokens_per_second": 369921.0361159886,
+      "across_repeat_median_step_seconds": 0.0222149829999978,
+      "peak_allocated_mib": 128.0009765625,
+      "peak_reserved_mib": 130.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 16384,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        183542.48443310143,
+        183118.9657057674,
+        182151.2855161653
+      ],
+      "across_repeat_median_tokens_per_second": 183118.9657057674,
+      "across_repeat_min_tokens_per_second": 182151.2855161653,
+      "across_repeat_max_tokens_per_second": 183542.48443310143,
+      "across_repeat_cv": 0.003182817152082943,
+      "pooled_median_tokens_per_second": 183145.70294822208,
+      "pooled_p25_tokens_per_second": 182073.88446972132,
+      "pooled_p75_tokens_per_second": 183559.1427874861,
+      "across_repeat_median_step_seconds": 0.08947190999998611,
+      "peak_allocated_mib": 256.0009765625,
+      "peak_reserved_mib": 258.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 32768,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        73099.7334053803,
+        72641.51564387261,
+        75882.22379145605
+      ],
+      "across_repeat_median_tokens_per_second": 73099.7334053803,
+      "across_repeat_min_tokens_per_second": 72641.51564387261,
+      "across_repeat_max_tokens_per_second": 75882.22379145605,
+      "across_repeat_cv": 0.019383592645362945,
+      "pooled_median_tokens_per_second": 73182.63244569907,
+      "pooled_p25_tokens_per_second": 72677.07479988583,
+      "pooled_p75_tokens_per_second": 75656.2865390612,
+      "across_repeat_median_step_seconds": 0.4482644594999954,
+      "peak_allocated_mib": 512.0009765625,
+      "peak_reserved_mib": 514.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 128,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        173995.95343474002,
+        173477.82425466072,
+        172833.00936915813
+      ],
+      "across_repeat_median_tokens_per_second": 173477.82425466072,
+      "across_repeat_min_tokens_per_second": 172833.00936915813,
+      "across_repeat_max_tokens_per_second": 173995.95343474002,
+      "across_repeat_cv": 0.002742851065488804,
+      "pooled_median_tokens_per_second": 173477.82425466072,
+      "pooled_p25_tokens_per_second": 167048.86476707243,
+      "pooled_p75_tokens_per_second": 178467.5743832704,
+      "across_repeat_median_step_seconds": 0.0007378479999999854,
+      "peak_allocated_mib": 5.5341796875,
+      "peak_reserved_mib": 26.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 256,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        306724.84535732074,
+        300637.0446424859,
+        284275.1828906627
+      ],
+      "across_repeat_median_tokens_per_second": 300637.0446424859,
+      "across_repeat_min_tokens_per_second": 284275.1828906627,
+      "across_repeat_max_tokens_per_second": 306724.84535732074,
+      "across_repeat_cv": 0.03189491835657522,
+      "pooled_median_tokens_per_second": 293681.58667043125,
+      "pooled_p25_tokens_per_second": 276648.3679942031,
+      "pooled_p75_tokens_per_second": 313832.98310255626,
+      "across_repeat_median_step_seconds": 0.0008521425000083127,
+      "peak_allocated_mib": 11.06640625,
+      "peak_reserved_mib": 30.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 512,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        376090.65869579173,
+        377468.2660965914,
+        381619.7207961603
+      ],
+      "across_repeat_median_tokens_per_second": 377468.2660965914,
+      "across_repeat_min_tokens_per_second": 376090.65869579173,
+      "across_repeat_max_tokens_per_second": 381619.7207961603,
+      "across_repeat_cv": 0.006210501598547622,
+      "pooled_median_tokens_per_second": 376985.0869969389,
+      "pooled_p25_tokens_per_second": 372964.44753804844,
+      "pooled_p75_tokens_per_second": 384943.7384967704,
+      "across_repeat_median_step_seconds": 0.0013564205000022866,
+      "peak_allocated_mib": 22.130859375,
+      "peak_reserved_mib": 42.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 1024,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        282956.98858307046,
+        401501.2382193641,
+        379661.7306483912
+      ],
+      "across_repeat_median_tokens_per_second": 379661.7306483912,
+      "across_repeat_min_tokens_per_second": 282956.98858307046,
+      "across_repeat_max_tokens_per_second": 401501.2382193641,
+      "across_repeat_cv": 0.14522463927654983,
+      "pooled_median_tokens_per_second": 379661.7306483912,
+      "pooled_p25_tokens_per_second": 285848.8381185224,
+      "pooled_p75_tokens_per_second": 395300.0737576337,
+      "across_repeat_median_step_seconds": 0.0026971380000020417,
+      "peak_allocated_mib": 44.259765625,
+      "peak_reserved_mib": 62.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 2048,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        254287.1965897056,
+        179306.28609354713,
+        166958.93673598923
+      ],
+      "across_repeat_median_tokens_per_second": 179306.28609354713,
+      "across_repeat_min_tokens_per_second": 166958.93673598923,
+      "across_repeat_max_tokens_per_second": 254287.1965897056,
+      "across_repeat_cv": 0.19275903739663722,
+      "pooled_median_tokens_per_second": 219713.67056020797,
+      "pooled_p25_tokens_per_second": 166635.7440604776,
+      "pooled_p75_tokens_per_second": 257341.82903983287,
+      "across_repeat_median_step_seconds": 0.011479233000017075,
+      "peak_allocated_mib": 88.517578125,
+      "peak_reserved_mib": 120.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 4096,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        153785.79554737484,
+        153155.24382298486,
+        150371.77541494186
+      ],
+      "across_repeat_median_tokens_per_second": 153155.24382298486,
+      "across_repeat_min_tokens_per_second": 150371.77541494186,
+      "across_repeat_max_tokens_per_second": 153785.79554737484,
+      "across_repeat_cv": 0.009730345806861407,
+      "pooled_median_tokens_per_second": 152157.43464239233,
+      "pooled_p25_tokens_per_second": 150663.2862436839,
+      "pooled_p75_tokens_per_second": 154052.2919373284,
+      "across_repeat_median_step_seconds": 0.026744836999966992,
+      "peak_allocated_mib": 177.033203125,
+      "peak_reserved_mib": 180.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 8192,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        76071.60832500026,
+        75464.3444173357,
+        75378.46284991266
+      ],
+      "across_repeat_median_tokens_per_second": 75464.3444173357,
+      "across_repeat_min_tokens_per_second": 75378.46284991266,
+      "across_repeat_max_tokens_per_second": 76071.60832500026,
+      "across_repeat_cv": 0.004078738571287838,
+      "pooled_median_tokens_per_second": 75580.06773983214,
+      "pooled_p25_tokens_per_second": 75253.27938498344,
+      "pooled_p75_tokens_per_second": 76125.42092180767,
+      "across_repeat_median_step_seconds": 0.10855482300001995,
+      "peak_allocated_mib": 354.064453125,
+      "peak_reserved_mib": 358.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 16384,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        38233.49018330806,
+        38497.162317370225,
+        38808.78536474751
+      ],
+      "across_repeat_median_tokens_per_second": 38497.162317370225,
+      "across_repeat_min_tokens_per_second": 38233.49018330806,
+      "across_repeat_max_tokens_per_second": 38808.78536474751,
+      "across_repeat_cv": 0.006105319447824922,
+      "pooled_median_tokens_per_second": 38497.162317370225,
+      "pooled_p25_tokens_per_second": 38333.95960735968,
+      "pooled_p75_tokens_per_second": 38772.510582790965,
+      "across_repeat_median_step_seconds": 0.42558988549996,
+      "peak_allocated_mib": 708.126953125,
+      "peak_reserved_mib": 772.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 32768,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        17701.148238645772,
+        18411.907598065278,
+        17826.354890055205
+      ],
+      "across_repeat_median_tokens_per_second": 17826.354890055205,
+      "across_repeat_min_tokens_per_second": 17701.148238645772,
+      "across_repeat_max_tokens_per_second": 18411.907598065278,
+      "across_repeat_cv": 0.017229877418372917,
+      "pooled_median_tokens_per_second": 17878.072914873504,
+      "pooled_p25_tokens_per_second": 17707.786018288847,
+      "pooled_p75_tokens_per_second": 18320.812536129248,
+      "across_repeat_median_step_seconds": 1.8381826934999594,
+      "peak_allocated_mib": 1416.251953125,
+      "peak_reserved_mib": 1540.0
+    }
+  ],
+  "kaggle_baseline_measured": [
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 128,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        968832.640431065,
+        1012593.9648578457,
+        1117439.9917997648
+      ],
+      "across_repeat_median_tokens_per_second": 1012593.9648578457,
+      "across_repeat_min_tokens_per_second": 968832.640431065,
+      "across_repeat_max_tokens_per_second": 1117439.9917997648,
+      "across_repeat_cv": 0.060364388512155386,
+      "pooled_median_tokens_per_second": 1006946.4805500011,
+      "pooled_p25_tokens_per_second": 936222.4656095282,
+      "pooled_p75_tokens_per_second": 1121298.009587404,
+      "across_repeat_median_step_seconds": 0.00012651549999986855,
+      "peak_allocated_mib": 2.0,
+      "peak_reserved_mib": 2.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 256,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        1905078.3596504834,
+        1584115.9837874519,
+        1897026.6233594462
+      ],
+      "across_repeat_median_tokens_per_second": 1897026.6233594462,
+      "across_repeat_min_tokens_per_second": 1584115.9837874519,
+      "across_repeat_max_tokens_per_second": 1905078.3596504834,
+      "across_repeat_cv": 0.08323542203617643,
+      "pooled_median_tokens_per_second": 1731643.5325007844,
+      "pooled_p25_tokens_per_second": 1612726.5478247674,
+      "pooled_p75_tokens_per_second": 1932234.4857651675,
+      "across_repeat_median_step_seconds": 0.0001349500000031867,
+      "peak_allocated_mib": 4.0,
+      "peak_reserved_mib": 4.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 512,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        2154917.602107032,
+        2098317.8505966836,
+        1590322.8703869223
+      ],
+      "across_repeat_median_tokens_per_second": 2098317.8505966836,
+      "across_repeat_min_tokens_per_second": 1590322.8703869223,
+      "across_repeat_max_tokens_per_second": 2154917.602107032,
+      "across_repeat_cv": 0.13033099521390695,
+      "pooled_median_tokens_per_second": 1994686.0288686606,
+      "pooled_p25_tokens_per_second": 1608759.0595396229,
+      "pooled_p75_tokens_per_second": 2156330.200438308,
+      "across_repeat_median_step_seconds": 0.00024400649999734014,
+      "peak_allocated_mib": 8.0,
+      "peak_reserved_mib": 20.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 1024,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        1851242.953408207,
+        1200153.0012083584,
+        1823048.1508815042
+      ],
+      "across_repeat_median_tokens_per_second": 1823048.1508815042,
+      "across_repeat_min_tokens_per_second": 1200153.0012083584,
+      "across_repeat_max_tokens_per_second": 1851242.953408207,
+      "across_repeat_cv": 0.18494521173349251,
+      "pooled_median_tokens_per_second": 1780423.6854066076,
+      "pooled_p25_tokens_per_second": 1217746.877477141,
+      "pooled_p75_tokens_per_second": 1854793.1784933377,
+      "across_repeat_median_step_seconds": 0.0005617764999783503,
+      "peak_allocated_mib": 16.0,
+      "peak_reserved_mib": 20.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 2048,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        1126999.2718640473,
+        1163611.4180375328,
+        1130676.0770467198
+      ],
+      "across_repeat_median_tokens_per_second": 1130676.0770467198,
+      "across_repeat_min_tokens_per_second": 1126999.2718640473,
+      "across_repeat_max_tokens_per_second": 1163611.4180375328,
+      "across_repeat_cv": 0.014434114352030668,
+      "pooled_median_tokens_per_second": 1138862.4712898987,
+      "pooled_p25_tokens_per_second": 1126885.075289631,
+      "pooled_p75_tokens_per_second": 1153893.223834176,
+      "across_repeat_median_step_seconds": 0.0018113190000121904,
+      "peak_allocated_mib": 32.0,
+      "peak_reserved_mib": 40.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 4096,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        408431.577419473,
+        590454.5441845299,
+        409020.2403065228
+      ],
+      "across_repeat_median_tokens_per_second": 409020.2403065228,
+      "across_repeat_min_tokens_per_second": 408431.577419473,
+      "across_repeat_max_tokens_per_second": 590454.5441845299,
+      "across_repeat_cv": 0.18254346946562136,
+      "pooled_median_tokens_per_second": 409603.8607441378,
+      "pooled_p25_tokens_per_second": 408467.0574952203,
+      "pooled_p75_tokens_per_second": 587975.990680615,
+      "across_repeat_median_step_seconds": 0.010014174499957562,
+      "peak_allocated_mib": 64.0,
+      "peak_reserved_mib": 64.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 8192,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        374806.4116180433,
+        383619.8275522464,
+        378436.2997592505
+      ],
+      "across_repeat_median_tokens_per_second": 378436.2997592505,
+      "across_repeat_min_tokens_per_second": 374806.4116180433,
+      "across_repeat_max_tokens_per_second": 383619.8275522464,
+      "across_repeat_cv": 0.00954376327331848,
+      "pooled_median_tokens_per_second": 378590.12103383476,
+      "pooled_p25_tokens_per_second": 373478.4733074856,
+      "pooled_p75_tokens_per_second": 385242.86050923954,
+      "across_repeat_median_step_seconds": 0.021650912000012568,
+      "peak_allocated_mib": 128.0,
+      "peak_reserved_mib": 128.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 16384,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        194667.2692700586,
+        194140.9589108067,
+        193701.4325630925
+      ],
+      "across_repeat_median_tokens_per_second": 194140.9589108067,
+      "across_repeat_min_tokens_per_second": 193701.4325630925,
+      "across_repeat_max_tokens_per_second": 194667.2692700586,
+      "across_repeat_cv": 0.0020334327418162863,
+      "pooled_median_tokens_per_second": 193966.5050916628,
+      "pooled_p25_tokens_per_second": 193556.19459455746,
+      "pooled_p75_tokens_per_second": 194983.27344538487,
+      "across_repeat_median_step_seconds": 0.08439229000001092,
+      "peak_allocated_mib": 256.0,
+      "peak_reserved_mib": 256.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 128,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        220044.38905716524,
+        201526.16239157598,
+        220653.79495328493
+      ],
+      "across_repeat_median_tokens_per_second": 220044.38905716524,
+      "across_repeat_min_tokens_per_second": 201526.16239157598,
+      "across_repeat_max_tokens_per_second": 220653.79495328493,
+      "across_repeat_cv": 0.041465422208449065,
+      "pooled_median_tokens_per_second": 213812.17060843957,
+      "pooled_p25_tokens_per_second": 206437.55904346972,
+      "pooled_p75_tokens_per_second": 222225.13749368791,
+      "across_repeat_median_step_seconds": 0.0005817044999787413,
+      "peak_allocated_mib": 5.533203125,
+      "peak_reserved_mib": 26.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 256,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        419003.8196749826,
+        411730.7943763403,
+        372674.34438299516
+      ],
+      "across_repeat_median_tokens_per_second": 411730.7943763403,
+      "across_repeat_min_tokens_per_second": 372674.34438299516,
+      "across_repeat_max_tokens_per_second": 419003.8196749826,
+      "across_repeat_cv": 0.05071469024469334,
+      "pooled_median_tokens_per_second": 405799.9811594413,
+      "pooled_p25_tokens_per_second": 378842.006934423,
+      "pooled_p75_tokens_per_second": 423238.8612985979,
+      "across_repeat_median_step_seconds": 0.0006218820000185588,
+      "peak_allocated_mib": 11.0654296875,
+      "peak_reserved_mib": 30.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 512,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        411367.0507768387,
+        547789.4645535167,
+        482090.84530351736
+      ],
+      "across_repeat_median_tokens_per_second": 482090.84530351736,
+      "across_repeat_min_tokens_per_second": 411367.0507768387,
+      "across_repeat_max_tokens_per_second": 547789.4645535167,
+      "across_repeat_cv": 0.1159554120846603,
+      "pooled_median_tokens_per_second": 482090.84530351736,
+      "pooled_p25_tokens_per_second": 416985.5394290491,
+      "pooled_p75_tokens_per_second": 534548.3771500567,
+      "across_repeat_median_step_seconds": 0.0010620404999883704,
+      "peak_allocated_mib": 22.1298828125,
+      "peak_reserved_mib": 42.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 1024,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        287616.4580300327,
+        433523.44374193554,
+        287233.59792370466
+      ],
+      "across_repeat_median_tokens_per_second": 287616.4580300327,
+      "across_repeat_min_tokens_per_second": 287233.59792370466,
+      "across_repeat_max_tokens_per_second": 433523.44374193554,
+      "across_repeat_cv": 0.20489916996313415,
+      "pooled_median_tokens_per_second": 288724.70803935564,
+      "pooled_p25_tokens_per_second": 287086.8054041613,
+      "pooled_p75_tokens_per_second": 429230.3255754813,
+      "across_repeat_median_step_seconds": 0.0035602979999964646,
+      "peak_allocated_mib": 44.2587890625,
+      "peak_reserved_mib": 62.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 2048,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        166499.63230732037,
+        262525.93618441466,
+        219019.99551075755
+      ],
+      "across_repeat_median_tokens_per_second": 219019.99551075755,
+      "across_repeat_min_tokens_per_second": 166499.63230732037,
+      "across_repeat_max_tokens_per_second": 262525.93618441466,
+      "across_repeat_cv": 0.18174699114950854,
+      "pooled_median_tokens_per_second": 219019.99551075755,
+      "pooled_p25_tokens_per_second": 166826.62678454482,
+      "pooled_p75_tokens_per_second": 261935.52375091898,
+      "across_repeat_median_step_seconds": 0.00935075450001932,
+      "peak_allocated_mib": 88.5166015625,
+      "peak_reserved_mib": 120.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 4096,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        159821.3559334935,
+        152727.4883164193,
+        159459.14328925312
+      ],
+      "across_repeat_median_tokens_per_second": 159459.14328925312,
+      "across_repeat_min_tokens_per_second": 152727.4883164193,
+      "across_repeat_max_tokens_per_second": 159821.3559334935,
+      "across_repeat_cv": 0.02073308301487257,
+      "pooled_median_tokens_per_second": 159671.4826490163,
+      "pooled_p25_tokens_per_second": 152885.60294344308,
+      "pooled_p75_tokens_per_second": 160009.01351044315,
+      "across_repeat_median_step_seconds": 0.025686880000023393,
+      "peak_allocated_mib": 177.0322265625,
+      "peak_reserved_mib": 180.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 8192,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        80518.48058015235,
+        80389.14479326992,
+        80113.9699913307
+      ],
+      "across_repeat_median_tokens_per_second": 80389.14479326992,
+      "across_repeat_min_tokens_per_second": 80113.9699913307,
+      "across_repeat_max_tokens_per_second": 80518.48058015235,
+      "across_repeat_cv": 0.0020995680347462194,
+      "pooled_median_tokens_per_second": 80413.14889445744,
+      "pooled_p25_tokens_per_second": 79834.45687151195,
+      "pooled_p75_tokens_per_second": 80801.92890484727,
+      "across_repeat_median_step_seconds": 0.10190430600002287,
+      "peak_allocated_mib": 354.0634765625,
+      "peak_reserved_mib": 358.0
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 16384,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        39643.016558084746,
+        39462.06242019734,
+        38867.56727384345
+      ],
+      "across_repeat_median_tokens_per_second": 39462.06242019734,
+      "across_repeat_min_tokens_per_second": 38867.56727384345,
+      "across_repeat_max_tokens_per_second": 39643.016558084746,
+      "across_repeat_cv": 0.008423355607936474,
+      "pooled_median_tokens_per_second": 39462.06242019734,
+      "pooled_p25_tokens_per_second": 38978.128202671,
+      "pooled_p75_tokens_per_second": 39610.69476479634,
+      "across_repeat_median_step_seconds": 0.4151836034999974,
+      "peak_allocated_mib": 708.1259765625,
+      "peak_reserved_mib": 772.0
+    }
+  ],
+  "kaggle_ulysses_measured": [
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward",
+      "global_sequence_length": 128,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 60,
+      "repeat_median_tokens_per_second": [
+        68883.8022759783,
+        67463.2609236432,
+        69266.6365882085
+      ],
+      "across_repeat_median_tokens_per_second": 68883.8022759783,
+      "across_repeat_min_tokens_per_second": 67463.2609236432,
+      "across_repeat_max_tokens_per_second": 69266.6365882085,
+      "across_repeat_cv": 0.01131915184177333,
+      "pooled_median_tokens_per_second": 68562.96666077428,
+      "pooled_p25_tokens_per_second": 66925.7943390568,
+      "pooled_p75_tokens_per_second": 69406.67657872323,
+      "across_repeat_median_step_seconds": 0.0018582030315883458,
+      "peak_allocated_mib": 2.5,
+      "peak_reserved_mib": 4.0
+    },
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward",
+      "global_sequence_length": 256,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 60,
+      "repeat_median_tokens_per_second": [
+        146990.28039815463,
+        144594.95016696898,
+        143412.5947599058
+      ],
+      "across_repeat_median_tokens_per_second": 144594.95016696898,
+      "across_repeat_min_tokens_per_second": 143412.5947599058,
+      "across_repeat_max_tokens_per_second": 146990.28039815463,
+      "across_repeat_cv": 0.010264208228010236,
+      "pooled_median_tokens_per_second": 145362.14822715527,
+      "pooled_p25_tokens_per_second": 140900.1118828605,
+      "pooled_p75_tokens_per_second": 150003.9294987623,
+      "across_repeat_median_step_seconds": 0.0017704630154184997,
+      "peak_allocated_mib": 5.0,
+      "peak_reserved_mib": 6.0
+    },
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward",
+      "global_sequence_length": 512,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 60,
+      "repeat_median_tokens_per_second": [
+        279504.9754681353,
+        285374.49564180523,
+        292417.9294514883
+      ],
+      "across_repeat_median_tokens_per_second": 285374.49564180523,
+      "across_repeat_min_tokens_per_second": 279504.9754681353,
+      "across_repeat_max_tokens_per_second": 292417.9294514883,
+      "across_repeat_cv": 0.01847298655687757,
+      "pooled_median_tokens_per_second": 284135.21403674316,
+      "pooled_p25_tokens_per_second": 272479.7108291015,
+      "pooled_p75_tokens_per_second": 292806.01674076397,
+      "across_repeat_median_step_seconds": 0.0017942549893632531,
+      "peak_allocated_mib": 10.0,
+      "peak_reserved_mib": 10.0
+    },
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward",
+      "global_sequence_length": 1024,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 60,
+      "repeat_median_tokens_per_second": [
+        374895.23511508876,
+        390691.4678060978,
+        394421.1668018057
+      ],
+      "across_repeat_median_tokens_per_second": 390691.4678060978,
+      "across_repeat_min_tokens_per_second": 374895.23511508876,
+      "across_repeat_max_tokens_per_second": 394421.1668018057,
+      "across_repeat_cv": 0.021888487563253723,
+      "pooled_median_tokens_per_second": 388017.7148076436,
+      "pooled_p25_tokens_per_second": 380615.80971210846,
+      "pooled_p75_tokens_per_second": 397797.188450581,
+      "across_repeat_median_step_seconds": 0.0026210604701191187,
+      "peak_allocated_mib": 20.0,
+      "peak_reserved_mib": 22.0
+    },
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward",
+      "global_sequence_length": 2048,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 60,
+      "repeat_median_tokens_per_second": [
+        404745.59909193096,
+        412222.7837433796,
+        406408.66902471904
+      ],
+      "across_repeat_median_tokens_per_second": 406408.66902471904,
+      "across_repeat_min_tokens_per_second": 404745.59909193096,
+      "across_repeat_max_tokens_per_second": 412222.7837433796,
+      "across_repeat_cv": 0.007860658625255392,
+      "pooled_median_tokens_per_second": 406219.52770750236,
+      "pooled_p25_tokens_per_second": 401379.83684547624,
+      "pooled_p75_tokens_per_second": 416562.3466953591,
+      "across_repeat_median_step_seconds": 0.00503926258534193,
+      "peak_allocated_mib": 40.0,
+      "peak_reserved_mib": 42.0
+    },
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward",
+      "global_sequence_length": 4096,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 60,
+      "repeat_median_tokens_per_second": [
+        357577.9048009743,
+        354147.4706852194,
+        356443.443989557
+      ],
+      "across_repeat_median_tokens_per_second": 356443.443989557,
+      "across_repeat_min_tokens_per_second": 354147.4706852194,
+      "across_repeat_max_tokens_per_second": 357577.9048009743,
+      "across_repeat_cv": 0.004007729155054351,
+      "pooled_median_tokens_per_second": 356242.4682609921,
+      "pooled_p25_tokens_per_second": 353396.06256860134,
+      "pooled_p75_tokens_per_second": 359058.61599340214,
+      "across_repeat_median_step_seconds": 0.011491343844681978,
+      "peak_allocated_mib": 80.0,
+      "peak_reserved_mib": 102.0
+    },
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward",
+      "global_sequence_length": 8192,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 60,
+      "repeat_median_tokens_per_second": [
+        345410.515724112,
+        391957.34338659304,
+        344860.9126823238
+      ],
+      "across_repeat_median_tokens_per_second": 345410.515724112,
+      "across_repeat_min_tokens_per_second": 344860.9126823238,
+      "across_repeat_max_tokens_per_second": 391957.34338659304,
+      "across_repeat_cv": 0.06118780612285831,
+      "pooled_median_tokens_per_second": 346890.1491859249,
+      "pooled_p25_tokens_per_second": 295077.4919848528,
+      "pooled_p75_tokens_per_second": 441254.65804219246,
+      "across_repeat_median_step_seconds": 0.02380550093948841,
+      "peak_allocated_mib": 160.0,
+      "peak_reserved_mib": 162.0
+    },
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward_backward",
+      "global_sequence_length": 128,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 60,
+      "repeat_median_tokens_per_second": [
+        34113.4347104264,
+        29278.217276107905,
+        30875.3855958039
+      ],
+      "across_repeat_median_tokens_per_second": 30875.3855958039,
+      "across_repeat_min_tokens_per_second": 29278.217276107905,
+      "across_repeat_max_tokens_per_second": 34113.4347104264,
+      "across_repeat_cv": 0.06401499372679852,
+      "pooled_median_tokens_per_second": 31002.62690716384,
+      "pooled_p25_tokens_per_second": 26046.154286926612,
+      "pooled_p75_tokens_per_second": 33760.848348978405,
+      "across_repeat_median_step_seconds": 0.004145869519561529,
+      "peak_allocated_mib": 3.76708984375,
+      "peak_reserved_mib": 6.0
+    },
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward_backward",
+      "global_sequence_length": 256,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 60,
+      "repeat_median_tokens_per_second": [
+        65238.347581454764,
+        66732.06054923027,
+        51290.10130709081
+      ],
+      "across_repeat_median_tokens_per_second": 65238.347581454764,
+      "across_repeat_min_tokens_per_second": 51290.10130709081,
+      "across_repeat_max_tokens_per_second": 66732.06054923027,
+      "across_repeat_cv": 0.11384001425159718,
+      "pooled_median_tokens_per_second": 65238.347581454764,
+      "pooled_p25_tokens_per_second": 52511.23942484014,
+      "pooled_p75_tokens_per_second": 66801.55807752314,
+      "across_repeat_median_step_seconds": 0.00392407295294106,
+      "peak_allocated_mib": 7.533203125,
+      "peak_reserved_mib": 28.0
+    },
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward_backward",
+      "global_sequence_length": 512,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 60,
+      "repeat_median_tokens_per_second": [
+        133486.85614299498,
+        131744.33934415938,
+        126049.17833168269
+      ],
+      "across_repeat_median_tokens_per_second": 131744.33934415938,
+      "across_repeat_min_tokens_per_second": 126049.17833168269,
+      "across_repeat_max_tokens_per_second": 133486.85614299498,
+      "across_repeat_cv": 0.024351829871327522,
+      "pooled_median_tokens_per_second": 130311.0259324954,
+      "pooled_p25_tokens_per_second": 124732.8966320659,
+      "pooled_p75_tokens_per_second": 134691.86242832587,
+      "across_repeat_median_step_seconds": 0.0038866379763931036,
+      "peak_allocated_mib": 15.0654296875,
+      "peak_reserved_mib": 36.0
+    },
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward_backward",
+      "global_sequence_length": 1024,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 60,
+      "repeat_median_tokens_per_second": [
+        182118.46088978287,
+        180162.1505260773,
+        179966.32118688402
+      ],
+      "across_repeat_median_tokens_per_second": 180162.1505260773,
+      "across_repeat_min_tokens_per_second": 179966.32118688402,
+      "across_repeat_max_tokens_per_second": 182118.46088978287,
+      "across_repeat_cv": 0.005375773171965779,
+      "pooled_median_tokens_per_second": 180783.00182914454,
+      "pooled_p25_tokens_per_second": 179521.510886693,
+      "pooled_p75_tokens_per_second": 181973.5886667485,
+      "across_repeat_median_step_seconds": 0.005683790426701307,
+      "peak_allocated_mib": 30.1298828125,
+      "peak_reserved_mib": 42.0
+    },
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward_backward",
+      "global_sequence_length": 2048,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 60,
+      "repeat_median_tokens_per_second": [
+        160820.65312247397,
+        158031.32982343517,
+        159452.883772923
+      ],
+      "across_repeat_median_tokens_per_second": 159452.883772923,
+      "across_repeat_min_tokens_per_second": 158031.32982343517,
+      "across_repeat_max_tokens_per_second": 160820.65312247397,
+      "across_repeat_cv": 0.0071427688315679845,
+      "pooled_median_tokens_per_second": 158415.4484015305,
+      "pooled_p25_tokens_per_second": 157971.09896163296,
+      "pooled_p75_tokens_per_second": 162004.26817073405,
+      "across_repeat_median_step_seconds": 0.01284430455416441,
+      "peak_allocated_mib": 60.2587890625,
+      "peak_reserved_mib": 82.0
+    },
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward_backward",
+      "global_sequence_length": 4096,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 60,
+      "repeat_median_tokens_per_second": [
+        163786.3635690012,
+        160131.38609816378,
+        177227.40698522708
+      ],
+      "across_repeat_median_tokens_per_second": 163786.3635690012,
+      "across_repeat_min_tokens_per_second": 160131.38609816378,
+      "across_repeat_max_tokens_per_second": 177227.40698522708,
+      "across_repeat_cv": 0.04400338780937768,
+      "pooled_median_tokens_per_second": 164736.55460612391,
+      "pooled_p25_tokens_per_second": 154072.8186789492,
+      "pooled_p75_tokens_per_second": 182502.7035304397,
+      "across_repeat_median_step_seconds": 0.025008213706314564,
+      "peak_allocated_mib": 120.5166015625,
+      "peak_reserved_mib": 160.0
+    },
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward_backward",
+      "global_sequence_length": 8192,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "92b4f2485a824597235bdd17c3c9d6b542a4a998",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 60,
+      "repeat_median_tokens_per_second": [
+        123626.37768010917,
+        122023.3152926747,
+        122105.16637910312
+      ],
+      "across_repeat_median_tokens_per_second": 122105.16637910312,
+      "across_repeat_min_tokens_per_second": 122023.3152926747,
+      "across_repeat_max_tokens_per_second": 123626.37768010917,
+      "across_repeat_cv": 0.006013430778466772,
+      "pooled_median_tokens_per_second": 122633.67905763171,
+      "pooled_p25_tokens_per_second": 120745.31056046317,
+      "pooled_p75_tokens_per_second": 124901.27028485367,
+      "across_repeat_median_step_seconds": 0.06709018722176552,
+      "peak_allocated_mib": 241.0322265625,
+      "peak_reserved_mib": 244.0
+    }
+  ],
+  "colab_scaling": [
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 128,
+      "to_length": 256,
+      "length_ratio": 2.0,
+      "step_time_ratio": 1.018667649603153,
+      "throughput_ratio": 1.9572319804118852,
+      "allocated_memory_ratio": 1.9995119570522206,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 256,
+      "to_length": 512,
+      "length_ratio": 2.0,
+      "step_time_ratio": 1.9490302352570763,
+      "throughput_ratio": 1.0261508551385226,
+      "allocated_memory_ratio": 1.9997559189650964,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 512,
+      "to_length": 1024,
+      "length_ratio": 2.0,
+      "step_time_ratio": 2.431747249284271,
+      "throughput_ratio": 0.8224704002874788,
+      "allocated_memory_ratio": 1.9998779445868424,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 1024,
+      "to_length": 2048,
+      "length_ratio": 2.0,
+      "step_time_ratio": 3.09992983645111,
+      "throughput_ratio": 0.6451629922938483,
+      "allocated_memory_ratio": 1.999938968568813,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 2048,
+      "to_length": 4096,
+      "length_ratio": 2.0,
+      "step_time_ratio": 3.6262410675781354,
+      "throughput_ratio": 0.5515354351961795,
+      "allocated_memory_ratio": 1.9999694833531692,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 4096,
+      "to_length": 8192,
+      "length_ratio": 2.0,
+      "step_time_ratio": 2.202689424867439,
+      "throughput_ratio": 0.9079832185354195,
+      "allocated_memory_ratio": 1.9999847414437646,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 8192,
+      "to_length": 16384,
+      "length_ratio": 2.0,
+      "step_time_ratio": 4.027547984168836,
+      "throughput_ratio": 0.4965786972480241,
+      "allocated_memory_ratio": 1.999992370663676,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 16384,
+      "to_length": 32768,
+      "length_ratio": 2.0,
+      "step_time_ratio": 5.0101138949650785,
+      "throughput_ratio": 0.3991925856704312,
+      "allocated_memory_ratio": 1.9999961853172863,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 128,
+      "to_length": 256,
+      "length_ratio": 2.0,
+      "step_time_ratio": 1.1549025002552418,
+      "throughput_ratio": 1.7329998570950425,
+      "allocated_memory_ratio": 1.999647079583554,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 256,
+      "to_length": 512,
+      "length_ratio": 2.0,
+      "step_time_ratio": 1.5917766101198505,
+      "throughput_ratio": 1.2555613914628263,
+      "allocated_memory_ratio": 1.9998235086480762,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 512,
+      "to_length": 1024,
+      "length_ratio": 2.0,
+      "step_time_ratio": 1.98842320651855,
+      "throughput_ratio": 1.0058109906151382,
+      "allocated_memory_ratio": 1.9999117465360516,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 1024,
+      "to_length": 2048,
+      "length_ratio": 2.0,
+      "step_time_ratio": 4.256079221755945,
+      "throughput_ratio": 0.4722790621728599,
+      "allocated_memory_ratio": 1.9999558713207715,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 2048,
+      "to_length": 4096,
+      "length_ratio": 2.0,
+      "step_time_ratio": 2.3298452954066886,
+      "throughput_ratio": 0.8541543476232684,
+      "allocated_memory_ratio": 1.9999779351735398,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 4096,
+      "to_length": 8192,
+      "length_ratio": 2.0,
+      "step_time_ratio": 4.058907631411398,
+      "throughput_ratio": 0.49273105205954654,
+      "allocated_memory_ratio": 1.9999889674650544,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 8192,
+      "to_length": 16384,
+      "length_ratio": 2.0,
+      "step_time_ratio": 3.9205064661187996,
+      "throughput_ratio": 0.5101371066641989,
+      "allocated_memory_ratio": 1.9999944837020978,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 16384,
+      "to_length": 32768,
+      "length_ratio": 2.0,
+      "step_time_ratio": 4.319140929161326,
+      "throughput_ratio": 0.46305633498632737,
+      "allocated_memory_ratio": 1.9999972418434415,
+      "origin": "derived_from_measured"
+    }
+  ],
+  "kaggle_baseline_scaling": [
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 128,
+      "to_length": 256,
+      "length_ratio": 2.0,
+      "step_time_ratio": 1.0666677205822757,
+      "throughput_ratio": 1.8734326780485628,
+      "allocated_memory_ratio": 2.0,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 256,
+      "to_length": 512,
+      "length_ratio": 2.0,
+      "step_time_ratio": 1.8081252315048404,
+      "throughput_ratio": 1.1061088045674186,
+      "allocated_memory_ratio": 2.0,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 512,
+      "to_length": 1024,
+      "length_ratio": 2.0,
+      "step_time_ratio": 2.30230137305553,
+      "throughput_ratio": 0.8688141076258286,
+      "allocated_memory_ratio": 2.0,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 1024,
+      "to_length": 2048,
+      "length_ratio": 2.0,
+      "step_time_ratio": 3.224269794272268,
+      "throughput_ratio": 0.620211855896401,
+      "allocated_memory_ratio": 2.0,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 2048,
+      "to_length": 4096,
+      "length_ratio": 2.0,
+      "step_time_ratio": 5.528664194374468,
+      "throughput_ratio": 0.3617483809995053,
+      "allocated_memory_ratio": 2.0,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 4096,
+      "to_length": 8192,
+      "length_ratio": 2.0,
+      "step_time_ratio": 2.1620266353561464,
+      "throughput_ratio": 0.9252263395954379,
+      "allocated_memory_ratio": 2.0,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 8192,
+      "to_length": 16384,
+      "length_ratio": 2.0,
+      "step_time_ratio": 3.8978630553743847,
+      "throughput_ratio": 0.5130082897288478,
+      "allocated_memory_ratio": 2.0,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 128,
+      "to_length": 256,
+      "length_ratio": 2.0,
+      "step_time_ratio": 1.0690685735477132,
+      "throughput_ratio": 1.8711260766089197,
+      "allocated_memory_ratio": 1.9998235086480762,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 256,
+      "to_length": 512,
+      "length_ratio": 2.0,
+      "step_time_ratio": 1.7077845957218185,
+      "throughput_ratio": 1.1708884831744328,
+      "allocated_memory_ratio": 1.9999117465360516,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 512,
+      "to_length": 1024,
+      "length_ratio": 2.0,
+      "step_time_ratio": 3.3523184850629058,
+      "throughput_ratio": 0.5966021981789627,
+      "allocated_memory_ratio": 1.9999558713207715,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 1024,
+      "to_length": 2048,
+      "length_ratio": 2.0,
+      "step_time_ratio": 2.6263965825412945,
+      "throughput_ratio": 0.7615002180712748,
+      "allocated_memory_ratio": 1.9999779351735398,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 2048,
+      "to_length": 4096,
+      "length_ratio": 2.0,
+      "step_time_ratio": 2.747038220281617,
+      "throughput_ratio": 0.7280574676179327,
+      "allocated_memory_ratio": 1.9999889674650544,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 4096,
+      "to_length": 8192,
+      "length_ratio": 2.0,
+      "step_time_ratio": 3.9671733585367344,
+      "throughput_ratio": 0.5041363143877359,
+      "allocated_memory_ratio": 1.9999944837020978,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 8192,
+      "to_length": 16384,
+      "length_ratio": 2.0,
+      "step_time_ratio": 4.074249850638345,
+      "throughput_ratio": 0.4908879491339116,
+      "allocated_memory_ratio": 1.9999972418434415,
+      "origin": "derived_from_measured"
+    }
+  ],
+  "kaggle_ulysses_scaling": [
+    {
+      "method": "ulysses",
+      "phase": "forward",
+      "world_size": 2,
+      "dtype": "fp16",
+      "from_length": 128,
+      "to_length": 256,
+      "length_ratio": 2.0,
+      "step_time_ratio": 0.9527823307365675,
+      "throughput_ratio": 2.09911394826405,
+      "allocated_memory_ratio": 2.0,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "ulysses",
+      "phase": "forward",
+      "world_size": 2,
+      "dtype": "fp16",
+      "from_length": 256,
+      "to_length": 512,
+      "length_ratio": 2.0,
+      "step_time_ratio": 1.0134382778615285,
+      "throughput_ratio": 1.9736131539329214,
+      "allocated_memory_ratio": 2.0,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "ulysses",
+      "phase": "forward",
+      "world_size": 2,
+      "dtype": "fp16",
+      "from_length": 512,
+      "to_length": 1024,
+      "length_ratio": 2.0,
+      "step_time_ratio": 1.4608071236570912,
+      "throughput_ratio": 1.3690482988938288,
+      "allocated_memory_ratio": 2.0,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "ulysses",
+      "phase": "forward",
+      "world_size": 2,
+      "dtype": "fp16",
+      "from_length": 1024,
+      "to_length": 2048,
+      "length_ratio": 2.0,
+      "step_time_ratio": 1.9226044735674916,
+      "throughput_ratio": 1.0402291898179403,
+      "allocated_memory_ratio": 2.0,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "ulysses",
+      "phase": "forward",
+      "world_size": 2,
+      "dtype": "fp16",
+      "from_length": 2048,
+      "to_length": 4096,
+      "length_ratio": 2.0,
+      "step_time_ratio": 2.280362185949128,
+      "throughput_ratio": 0.8770566947918057,
+      "allocated_memory_ratio": 2.0,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "ulysses",
+      "phase": "forward",
+      "world_size": 2,
+      "dtype": "fp16",
+      "from_length": 4096,
+      "to_length": 8192,
+      "length_ratio": 2.0,
+      "step_time_ratio": 2.071602874411006,
+      "throughput_ratio": 0.969047184198545,
+      "allocated_memory_ratio": 2.0,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "ulysses",
+      "phase": "forward_backward",
+      "world_size": 2,
+      "dtype": "fp16",
+      "from_length": 128,
+      "to_length": 256,
+      "length_ratio": 2.0,
+      "step_time_ratio": 0.9465017976147193,
+      "throughput_ratio": 2.1129565290456145,
+      "allocated_memory_ratio": 1.999740764744005,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "ulysses",
+      "phase": "forward_backward",
+      "world_size": 2,
+      "dtype": "fp16",
+      "from_length": 256,
+      "to_length": 512,
+      "length_ratio": 2.0,
+      "step_time_ratio": 0.9904601731423216,
+      "throughput_ratio": 2.0194309670346433,
+      "allocated_memory_ratio": 1.9998703655690953,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "ulysses",
+      "phase": "forward_backward",
+      "world_size": 2,
+      "dtype": "fp16",
+      "from_length": 512,
+      "to_length": 1024,
+      "length_ratio": 2.0,
+      "step_time_ratio": 1.462392551409176,
+      "throughput_ratio": 1.3675134083403366,
+      "allocated_memory_ratio": 1.9999351785830037,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "ulysses",
+      "phase": "forward_backward",
+      "world_size": 2,
+      "dtype": "fp16",
+      "from_length": 1024,
+      "to_length": 2048,
+      "length_ratio": 2.0,
+      "step_time_ratio": 2.259813186254096,
+      "throughput_ratio": 0.8850520673033553,
+      "allocated_memory_ratio": 1.999967588241014,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "ulysses",
+      "phase": "forward_backward",
+      "world_size": 2,
+      "dtype": "fp16",
+      "from_length": 2048,
+      "to_length": 4096,
+      "length_ratio": 2.0,
+      "step_time_ratio": 1.947027462705744,
+      "throughput_ratio": 1.0271771804531897,
+      "allocated_memory_ratio": 1.9999837938578722,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "ulysses",
+      "phase": "forward_backward",
+      "world_size": 2,
+      "dtype": "fp16",
+      "from_length": 4096,
+      "to_length": 8192,
+      "length_ratio": 2.0,
+      "step_time_ratio": 2.6827260839035967,
+      "throughput_ratio": 0.7455148506771854,
+      "allocated_memory_ratio": 1.9999918968632757,
+      "origin": "derived_from_measured"
+    }
+  ],
+  "kaggle_speedup": [
+    {
+      "origin": "derived_from_measured",
+      "phase": "forward",
+      "sequence_length": 128,
+      "baseline_tokens_per_second": 1012593.9648578457,
+      "ulysses_tokens_per_second": 68883.8022759783,
+      "baseline_step_seconds": 0.00012651549999986855,
+      "ulysses_step_seconds": 0.0018582030315883458,
+      "speedup": 0.06802707172528788,
+      "efficiency": 0.03401353586264394,
+      "baseline_peak_allocated_mib": 2.0,
+      "ulysses_peak_allocated_mib": 2.5,
+      "note": "Same Kaggle machine, FP16, Tesla T4. Speedup is Ulysses throughput divided by the one-GPU baseline."
+    },
+    {
+      "origin": "derived_from_measured",
+      "phase": "forward",
+      "sequence_length": 256,
+      "baseline_tokens_per_second": 1897026.6233594462,
+      "ulysses_tokens_per_second": 144594.95016696898,
+      "baseline_step_seconds": 0.0001349500000031867,
+      "ulysses_step_seconds": 0.0017704630154184997,
+      "speedup": 0.07622188765643449,
+      "efficiency": 0.038110943828217246,
+      "baseline_peak_allocated_mib": 4.0,
+      "ulysses_peak_allocated_mib": 5.0,
+      "note": "Same Kaggle machine, FP16, Tesla T4. Speedup is Ulysses throughput divided by the one-GPU baseline."
+    },
+    {
+      "origin": "derived_from_measured",
+      "phase": "forward",
+      "sequence_length": 512,
+      "baseline_tokens_per_second": 2098317.8505966836,
+      "ulysses_tokens_per_second": 285374.49564180523,
+      "baseline_step_seconds": 0.00024400649999734014,
+      "ulysses_step_seconds": 0.0017942549893632531,
+      "speedup": 0.13600155741927056,
+      "efficiency": 0.06800077870963528,
+      "baseline_peak_allocated_mib": 8.0,
+      "ulysses_peak_allocated_mib": 10.0,
+      "note": "Same Kaggle machine, FP16, Tesla T4. Speedup is Ulysses throughput divided by the one-GPU baseline."
+    },
+    {
+      "origin": "derived_from_measured",
+      "phase": "forward",
+      "sequence_length": 1024,
+      "baseline_tokens_per_second": 1823048.1508815042,
+      "ulysses_tokens_per_second": 390691.4678060978,
+      "baseline_step_seconds": 0.0005617764999783503,
+      "ulysses_step_seconds": 0.0026210604701191187,
+      "speedup": 0.214306719006399,
+      "efficiency": 0.1071533595031995,
+      "baseline_peak_allocated_mib": 16.0,
+      "ulysses_peak_allocated_mib": 20.0,
+      "note": "Same Kaggle machine, FP16, Tesla T4. Speedup is Ulysses throughput divided by the one-GPU baseline."
+    },
+    {
+      "origin": "derived_from_measured",
+      "phase": "forward",
+      "sequence_length": 2048,
+      "baseline_tokens_per_second": 1130676.0770467198,
+      "ulysses_tokens_per_second": 406408.66902471904,
+      "baseline_step_seconds": 0.0018113190000121904,
+      "ulysses_step_seconds": 0.00503926258534193,
+      "speedup": 0.35943863788667224,
+      "efficiency": 0.17971931894333612,
+      "baseline_peak_allocated_mib": 32.0,
+      "ulysses_peak_allocated_mib": 40.0,
+      "note": "Same Kaggle machine, FP16, Tesla T4. Speedup is Ulysses throughput divided by the one-GPU baseline."
+    },
+    {
+      "origin": "derived_from_measured",
+      "phase": "forward",
+      "sequence_length": 4096,
+      "baseline_tokens_per_second": 409020.2403065228,
+      "ulysses_tokens_per_second": 356443.443989557,
+      "baseline_step_seconds": 0.010014174499957562,
+      "ulysses_step_seconds": 0.011491343844681978,
+      "speedup": 0.8714567370124168,
+      "efficiency": 0.4357283685062084,
+      "baseline_peak_allocated_mib": 64.0,
+      "ulysses_peak_allocated_mib": 80.0,
+      "note": "Same Kaggle machine, FP16, Tesla T4. Speedup is Ulysses throughput divided by the one-GPU baseline."
+    },
+    {
+      "origin": "derived_from_measured",
+      "phase": "forward",
+      "sequence_length": 8192,
+      "baseline_tokens_per_second": 378436.2997592505,
+      "ulysses_tokens_per_second": 345410.515724112,
+      "baseline_step_seconds": 0.021650912000012568,
+      "ulysses_step_seconds": 0.02380550093948841,
+      "speedup": 0.9127309297333568,
+      "efficiency": 0.4563654648666784,
+      "baseline_peak_allocated_mib": 128.0,
+      "ulysses_peak_allocated_mib": 160.0,
+      "note": "Same Kaggle machine, FP16, Tesla T4. Speedup is Ulysses throughput divided by the one-GPU baseline."
+    },
+    {
+      "origin": "derived_from_measured",
+      "phase": "forward_backward",
+      "sequence_length": 128,
+      "baseline_tokens_per_second": 220044.38905716524,
+      "ulysses_tokens_per_second": 30875.3855958039,
+      "baseline_step_seconds": 0.0005817044999787413,
+      "ulysses_step_seconds": 0.004145869519561529,
+      "speedup": 0.14031435079120694,
+      "efficiency": 0.07015717539560347,
+      "baseline_peak_allocated_mib": 5.533203125,
+      "ulysses_peak_allocated_mib": 3.76708984375,
+      "note": "Same Kaggle machine, FP16, Tesla T4. Speedup is Ulysses throughput divided by the one-GPU baseline."
+    },
+    {
+      "origin": "derived_from_measured",
+      "phase": "forward_backward",
+      "sequence_length": 256,
+      "baseline_tokens_per_second": 411730.7943763403,
+      "ulysses_tokens_per_second": 65238.347581454764,
+      "baseline_step_seconds": 0.0006218820000185588,
+      "ulysses_step_seconds": 0.00392407295294106,
+      "speedup": 0.15844903629390422,
+      "efficiency": 0.07922451814695211,
+      "baseline_peak_allocated_mib": 11.0654296875,
+      "ulysses_peak_allocated_mib": 7.533203125,
+      "note": "Same Kaggle machine, FP16, Tesla T4. Speedup is Ulysses throughput divided by the one-GPU baseline."
+    },
+    {
+      "origin": "derived_from_measured",
+      "phase": "forward_backward",
+      "sequence_length": 512,
+      "baseline_tokens_per_second": 482090.84530351736,
+      "ulysses_tokens_per_second": 131744.33934415938,
+      "baseline_step_seconds": 0.0010620404999883704,
+      "ulysses_step_seconds": 0.0038866379763931036,
+      "speedup": 0.27327699878062417,
+      "efficiency": 0.13663849939031208,
+      "baseline_peak_allocated_mib": 22.1298828125,
+      "ulysses_peak_allocated_mib": 15.0654296875,
+      "note": "Same Kaggle machine, FP16, Tesla T4. Speedup is Ulysses throughput divided by the one-GPU baseline."
+    },
+    {
+      "origin": "derived_from_measured",
+      "phase": "forward_backward",
+      "sequence_length": 1024,
+      "baseline_tokens_per_second": 287616.4580300327,
+      "ulysses_tokens_per_second": 180162.1505260773,
+      "baseline_step_seconds": 0.0035602979999964646,
+      "ulysses_step_seconds": 0.005683790426701307,
+      "speedup": 0.6263972227460812,
+      "efficiency": 0.3131986113730406,
+      "baseline_peak_allocated_mib": 44.2587890625,
+      "ulysses_peak_allocated_mib": 30.1298828125,
+      "note": "Same Kaggle machine, FP16, Tesla T4. Speedup is Ulysses throughput divided by the one-GPU baseline."
+    },
+    {
+      "origin": "derived_from_measured",
+      "phase": "forward_backward",
+      "sequence_length": 2048,
+      "baseline_tokens_per_second": 219019.99551075755,
+      "ulysses_tokens_per_second": 159452.883772923,
+      "baseline_step_seconds": 0.00935075450001932,
+      "ulysses_step_seconds": 0.01284430455416441,
+      "speedup": 0.7280288879610135,
+      "efficiency": 0.36401444398050675,
+      "baseline_peak_allocated_mib": 88.5166015625,
+      "ulysses_peak_allocated_mib": 60.2587890625,
+      "note": "Same Kaggle machine, FP16, Tesla T4. Speedup is Ulysses throughput divided by the one-GPU baseline."
+    },
+    {
+      "origin": "derived_from_measured",
+      "phase": "forward_backward",
+      "sequence_length": 4096,
+      "baseline_tokens_per_second": 159459.14328925312,
+      "ulysses_tokens_per_second": 163786.3635690012,
+      "baseline_step_seconds": 0.025686880000023393,
+      "ulysses_step_seconds": 0.025008213706314564,
+      "speedup": 1.027136858950124,
+      "efficiency": 0.513568429475062,
+      "baseline_peak_allocated_mib": 177.0322265625,
+      "ulysses_peak_allocated_mib": 120.5166015625,
+      "note": "Same Kaggle machine, FP16, Tesla T4. Speedup is Ulysses throughput divided by the one-GPU baseline."
+    },
+    {
+      "origin": "derived_from_measured",
+      "phase": "forward_backward",
+      "sequence_length": 8192,
+      "baseline_tokens_per_second": 80389.14479326992,
+      "ulysses_tokens_per_second": 122105.16637910312,
+      "baseline_step_seconds": 0.10190430600002287,
+      "ulysses_step_seconds": 0.06709018722176552,
+      "speedup": 1.5189260526792618,
+      "efficiency": 0.7594630263396309,
+      "baseline_peak_allocated_mib": 354.0634765625,
+      "ulysses_peak_allocated_mib": 241.0322265625,
+      "note": "Same Kaggle machine, FP16, Tesla T4. Speedup is Ulysses throughput divided by the one-GPU baseline."
+    }
+  ],
+  "ulysses_rank_memory": [
+    {
+      "phase": "forward",
+      "sequence_length": 128,
+      "rank": 0,
+      "peak_allocated_mib_median": 2.5
+    },
+    {
+      "phase": "forward",
+      "sequence_length": 128,
+      "rank": 1,
+      "peak_allocated_mib_median": 2.5
+    },
+    {
+      "phase": "forward",
+      "sequence_length": 256,
+      "rank": 0,
+      "peak_allocated_mib_median": 5.0
+    },
+    {
+      "phase": "forward",
+      "sequence_length": 256,
+      "rank": 1,
+      "peak_allocated_mib_median": 5.0
+    },
+    {
+      "phase": "forward",
+      "sequence_length": 512,
+      "rank": 0,
+      "peak_allocated_mib_median": 10.0
+    },
+    {
+      "phase": "forward",
+      "sequence_length": 512,
+      "rank": 1,
+      "peak_allocated_mib_median": 10.0
+    },
+    {
+      "phase": "forward",
+      "sequence_length": 1024,
+      "rank": 0,
+      "peak_allocated_mib_median": 20.0
+    },
+    {
+      "phase": "forward",
+      "sequence_length": 1024,
+      "rank": 1,
+      "peak_allocated_mib_median": 20.0
+    },
+    {
+      "phase": "forward",
+      "sequence_length": 2048,
+      "rank": 0,
+      "peak_allocated_mib_median": 40.0
+    },
+    {
+      "phase": "forward",
+      "sequence_length": 2048,
+      "rank": 1,
+      "peak_allocated_mib_median": 40.0
+    },
+    {
+      "phase": "forward",
+      "sequence_length": 4096,
+      "rank": 0,
+      "peak_allocated_mib_median": 80.0
+    },
+    {
+      "phase": "forward",
+      "sequence_length": 4096,
+      "rank": 1,
+      "peak_allocated_mib_median": 80.0
+    },
+    {
+      "phase": "forward",
+      "sequence_length": 8192,
+      "rank": 0,
+      "peak_allocated_mib_median": 160.0
+    },
+    {
+      "phase": "forward",
+      "sequence_length": 8192,
+      "rank": 1,
+      "peak_allocated_mib_median": 160.0
+    },
+    {
+      "phase": "forward_backward",
+      "sequence_length": 128,
+      "rank": 0,
+      "peak_allocated_mib_median": 3.76708984375
+    },
+    {
+      "phase": "forward_backward",
+      "sequence_length": 128,
+      "rank": 1,
+      "peak_allocated_mib_median": 3.76708984375
+    },
+    {
+      "phase": "forward_backward",
+      "sequence_length": 256,
+      "rank": 0,
+      "peak_allocated_mib_median": 7.533203125
+    },
+    {
+      "phase": "forward_backward",
+      "sequence_length": 256,
+      "rank": 1,
+      "peak_allocated_mib_median": 7.533203125
+    },
+    {
+      "phase": "forward_backward",
+      "sequence_length": 512,
+      "rank": 0,
+      "peak_allocated_mib_median": 15.0654296875
+    },
+    {
+      "phase": "forward_backward",
+      "sequence_length": 512,
+      "rank": 1,
+      "peak_allocated_mib_median": 15.0654296875
+    },
+    {
+      "phase": "forward_backward",
+      "sequence_length": 1024,
+      "rank": 0,
+      "peak_allocated_mib_median": 30.1298828125
+    },
+    {
+      "phase": "forward_backward",
+      "sequence_length": 1024,
+      "rank": 1,
+      "peak_allocated_mib_median": 30.1298828125
+    },
+    {
+      "phase": "forward_backward",
+      "sequence_length": 2048,
+      "rank": 0,
+      "peak_allocated_mib_median": 60.2587890625
+    },
+    {
+      "phase": "forward_backward",
+      "sequence_length": 2048,
+      "rank": 1,
+      "peak_allocated_mib_median": 60.2587890625
+    },
+    {
+      "phase": "forward_backward",
+      "sequence_length": 4096,
+      "rank": 0,
+      "peak_allocated_mib_median": 120.5166015625
+    },
+    {
+      "phase": "forward_backward",
+      "sequence_length": 4096,
+      "rank": 1,
+      "peak_allocated_mib_median": 120.5166015625
+    },
+    {
+      "phase": "forward_backward",
+      "sequence_length": 8192,
+      "rank": 0,
+      "peak_allocated_mib_median": 241.0322265625
+    },
+    {
+      "phase": "forward_backward",
+      "sequence_length": 8192,
+      "rank": 1,
+      "peak_allocated_mib_median": 241.0322265625
+    }
+  ],
+  "analytical_p2_fp16": [
+    {
+      "origin": "analytical",
+      "sequence_length": 128,
+      "world_size": 2,
+      "dtype": "fp16",
+      "forward_causal_flops": 67633152,
+      "ulysses_pairs_per_rank_per_head": [
+        8256,
+        8256
+      ],
+      "ulysses_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ring_contiguous_pairs": [
+        2080,
+        6176
+      ],
+      "ring_contiguous_imbalance": {
+        "max_over_mean": 1.496124031007752,
+        "coefficient_of_variation": 0.49612403100775193
+      },
+      "ring_zigzag_pairs": [
+        4128,
+        4128
+      ],
+      "ring_zigzag_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ulysses_forward_alltoall_elements_per_rank": 262144.0,
+      "ulysses_forward_alltoall_bytes_per_rank": 524288.0,
+      "ring_forward_kv_elements_per_rank": 262144,
+      "ring_forward_kv_bytes_per_rank": 524288.0
+    },
+    {
+      "origin": "analytical",
+      "sequence_length": 256,
+      "world_size": 2,
+      "dtype": "fp16",
+      "forward_causal_flops": 269484032,
+      "ulysses_pairs_per_rank_per_head": [
+        32896,
+        32896
+      ],
+      "ulysses_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ring_contiguous_pairs": [
+        8256,
+        24640
+      ],
+      "ring_contiguous_imbalance": {
+        "max_over_mean": 1.4980544747081712,
+        "coefficient_of_variation": 0.4980544747081712
+      },
+      "ring_zigzag_pairs": [
+        16448,
+        16448
+      ],
+      "ring_zigzag_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ulysses_forward_alltoall_elements_per_rank": 524288.0,
+      "ulysses_forward_alltoall_bytes_per_rank": 1048576.0,
+      "ring_forward_kv_elements_per_rank": 524288,
+      "ring_forward_kv_bytes_per_rank": 1048576.0
+    },
+    {
+      "origin": "analytical",
+      "sequence_length": 512,
+      "world_size": 2,
+      "dtype": "fp16",
+      "forward_causal_flops": 1075838976,
+      "ulysses_pairs_per_rank_per_head": [
+        131328,
+        131328
+      ],
+      "ulysses_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ring_contiguous_pairs": [
+        32896,
+        98432
+      ],
+      "ring_contiguous_imbalance": {
+        "max_over_mean": 1.4990253411306043,
+        "coefficient_of_variation": 0.49902534113060426
+      },
+      "ring_zigzag_pairs": [
+        65664,
+        65664
+      ],
+      "ring_zigzag_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ulysses_forward_alltoall_elements_per_rank": 1048576.0,
+      "ulysses_forward_alltoall_bytes_per_rank": 2097152.0,
+      "ring_forward_kv_elements_per_rank": 1048576,
+      "ring_forward_kv_bytes_per_rank": 2097152.0
+    },
+    {
+      "origin": "analytical",
+      "sequence_length": 1024,
+      "world_size": 2,
+      "dtype": "fp16",
+      "forward_causal_flops": 4299161600,
+      "ulysses_pairs_per_rank_per_head": [
+        524800,
+        524800
+      ],
+      "ulysses_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ring_contiguous_pairs": [
+        131328,
+        393472
+      ],
+      "ring_contiguous_imbalance": {
+        "max_over_mean": 1.4995121951219512,
+        "coefficient_of_variation": 0.4995121951219512
+      },
+      "ring_zigzag_pairs": [
+        262400,
+        262400
+      ],
+      "ring_zigzag_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ulysses_forward_alltoall_elements_per_rank": 2097152.0,
+      "ulysses_forward_alltoall_bytes_per_rank": 4194304.0,
+      "ring_forward_kv_elements_per_rank": 2097152,
+      "ring_forward_kv_bytes_per_rank": 4194304.0
+    },
+    {
+      "origin": "analytical",
+      "sequence_length": 2048,
+      "world_size": 2,
+      "dtype": "fp16",
+      "forward_causal_flops": 17188257792,
+      "ulysses_pairs_per_rank_per_head": [
+        2098176,
+        2098176
+      ],
+      "ulysses_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ring_contiguous_pairs": [
+        524800,
+        1573376
+      ],
+      "ring_contiguous_imbalance": {
+        "max_over_mean": 1.4997559785261103,
+        "coefficient_of_variation": 0.4997559785261103
+      },
+      "ring_zigzag_pairs": [
+        1049088,
+        1049088
+      ],
+      "ring_zigzag_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ulysses_forward_alltoall_elements_per_rank": 4194304.0,
+      "ulysses_forward_alltoall_bytes_per_rank": 8388608.0,
+      "ring_forward_kv_elements_per_rank": 4194304,
+      "ring_forward_kv_bytes_per_rank": 8388608.0
+    },
+    {
+      "origin": "analytical",
+      "sequence_length": 4096,
+      "world_size": 2,
+      "dtype": "fp16",
+      "forward_causal_flops": 68736253952,
+      "ulysses_pairs_per_rank_per_head": [
+        8390656,
+        8390656
+      ],
+      "ulysses_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ring_contiguous_pairs": [
+        2098176,
+        6292480
+      ],
+      "ring_contiguous_imbalance": {
+        "max_over_mean": 1.4998779594825482,
+        "coefficient_of_variation": 0.4998779594825482
+      },
+      "ring_zigzag_pairs": [
+        4195328,
+        4195328
+      ],
+      "ring_zigzag_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ulysses_forward_alltoall_elements_per_rank": 8388608.0,
+      "ulysses_forward_alltoall_bytes_per_rank": 16777216.0,
+      "ring_forward_kv_elements_per_rank": 8388608,
+      "ring_forward_kv_bytes_per_rank": 16777216.0
+    },
+    {
+      "origin": "analytical",
+      "sequence_length": 8192,
+      "world_size": 2,
+      "dtype": "fp16",
+      "forward_causal_flops": 274911461376,
+      "ulysses_pairs_per_rank_per_head": [
+        33558528,
+        33558528
+      ],
+      "ulysses_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ring_contiguous_pairs": [
+        8390656,
+        25167872
+      ],
+      "ring_contiguous_imbalance": {
+        "max_over_mean": 1.499938972293421,
+        "coefficient_of_variation": 0.4999389722934212
+      },
+      "ring_zigzag_pairs": [
+        16779264,
+        16779264
+      ],
+      "ring_zigzag_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ulysses_forward_alltoall_elements_per_rank": 16777216.0,
+      "ulysses_forward_alltoall_bytes_per_rank": 33554432.0,
+      "ring_forward_kv_elements_per_rank": 16777216,
+      "ring_forward_kv_bytes_per_rank": 33554432.0
+    },
+    {
+      "origin": "analytical",
+      "sequence_length": 16384,
+      "world_size": 2,
+      "dtype": "fp16",
+      "forward_causal_flops": 1099578736640,
+      "ulysses_pairs_per_rank_per_head": [
+        134225920,
+        134225920
+      ],
+      "ulysses_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ring_contiguous_pairs": [
+        33558528,
+        100667392
+      ],
+      "ring_contiguous_imbalance": {
+        "max_over_mean": 1.4999694842844065,
+        "coefficient_of_variation": 0.49996948428440646
+      },
+      "ring_zigzag_pairs": [
+        67112960,
+        67112960
+      ],
+      "ring_zigzag_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ulysses_forward_alltoall_elements_per_rank": 33554432.0,
+      "ulysses_forward_alltoall_bytes_per_rank": 67108864.0,
+      "ring_forward_kv_elements_per_rank": 33554432,
+      "ring_forward_kv_bytes_per_rank": 67108864.0
+    },
+    {
+      "origin": "analytical",
+      "sequence_length": 32768,
+      "world_size": 2,
+      "dtype": "fp16",
+      "forward_causal_flops": 4398180728832,
+      "ulysses_pairs_per_rank_per_head": [
+        536887296,
+        536887296
+      ],
+      "ulysses_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ring_contiguous_pairs": [
+        134225920,
+        402661376
+      ],
+      "ring_contiguous_imbalance": {
+        "max_over_mean": 1.4999847416765846,
+        "coefficient_of_variation": 0.4999847416765846
+      },
+      "ring_zigzag_pairs": [
+        268443648,
+        268443648
+      ],
+      "ring_zigzag_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ulysses_forward_alltoall_elements_per_rank": 67108864.0,
+      "ulysses_forward_alltoall_bytes_per_rank": 134217728.0,
+      "ring_forward_kv_elements_per_rank": 67108864,
+      "ring_forward_kv_bytes_per_rank": 134217728.0
+    }
+  ],
+  "analytical_p8_s1024": [
+    {
+      "origin": "analytical",
+      "sequence_length": 1024,
+      "world_size": 8,
+      "dtype": "fp16",
+      "forward_causal_flops": 4299161600,
+      "ulysses_pairs_per_rank_per_head": [
+        524800,
+        524800,
+        524800,
+        524800,
+        524800,
+        524800,
+        524800,
+        524800
+      ],
+      "ulysses_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ring_contiguous_pairs": [
+        8256,
+        24640,
+        41024,
+        57408,
+        73792,
+        90176,
+        106560,
+        122944
+      ],
+      "ring_contiguous_imbalance": {
+        "max_over_mean": 1.8741463414634147,
+        "coefficient_of_variation": 0.5722631111749732
+      },
+      "ring_zigzag_pairs": [
+        65600,
+        65600,
+        65600,
+        65600,
+        65600,
+        65600,
+        65600,
+        65600
+      ],
+      "ring_zigzag_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ulysses_forward_alltoall_elements_per_rank": 917504.0,
+      "ulysses_forward_alltoall_bytes_per_rank": 1835008.0,
+      "ring_forward_kv_elements_per_rank": 3670016,
+      "ring_forward_kv_bytes_per_rank": 7340032.0
+    }
+  ],
+  "correctness_match": [
+    {
+      "sequence_length": 128,
+      "single_gpu_output_max_abs": 0.0016531944274902344,
+      "distributed_output_max_abs": 0.0016531944274902344,
+      "single_gpu_dq_max_abs": 0.0020439624786376953,
+      "distributed_dq_max_abs": 0.0020439624786376953,
+      "output_max_abs_equal": true,
+      "origin": "measured_correctness"
+    },
+    {
+      "sequence_length": 256,
+      "single_gpu_output_max_abs": 0.0016531944274902344,
+      "distributed_output_max_abs": 0.0016531944274902344,
+      "single_gpu_dq_max_abs": 0.0020439624786376953,
+      "distributed_dq_max_abs": 0.0020439624786376953,
+      "output_max_abs_equal": true,
+      "origin": "measured_correctness"
+    },
+    {
+      "sequence_length": 512,
+      "single_gpu_output_max_abs": 0.0016531944274902344,
+      "distributed_output_max_abs": 0.0016531944274902344,
+      "single_gpu_dq_max_abs": 0.0020439624786376953,
+      "distributed_dq_max_abs": 0.0020439624786376953,
+      "output_max_abs_equal": true,
+      "origin": "measured_correctness"
+    },
+    {
+      "sequence_length": 1024,
+      "single_gpu_output_max_abs": 0.0016531944274902344,
+      "distributed_output_max_abs": 0.0016531944274902344,
+      "single_gpu_dq_max_abs": 0.0020439624786376953,
+      "distributed_dq_max_abs": 0.0020439624786376953,
+      "output_max_abs_equal": true,
+      "origin": "measured_correctness"
+    },
+    {
+      "sequence_length": 2048,
+      "single_gpu_output_max_abs": 0.0016531944274902344,
+      "distributed_output_max_abs": 0.0016531944274902344,
+      "single_gpu_dq_max_abs": 0.0020439624786376953,
+      "distributed_dq_max_abs": 0.0020439624786376953,
+      "output_max_abs_equal": true,
+      "origin": "measured_correctness"
+    }
+  ],
+  "colab_correctness": [
+    {
+      "length": 128,
+      "status": "compared",
+      "dtype": "fp16",
+      "backend": "pytorch_sdpa_mem_efficient",
+      "selected_benchmark_dtype": "fp16",
+      "backend_verification_scope": "aten_dispatch_operator",
+      "backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "implementation": "pytorch_sdpa_single_gpu",
+      "forward_max_abs": 0.0016531944274902344,
+      "forward_rel_l2": 0.00039668678073212504,
+      "gradient_errors": {
+        "dQ": {
+          "max_abs": 0.0020439624786376953,
+          "rel_l2": 0.0005844904808327556
+        },
+        "dK": {
+          "max_abs": 0.002091646194458008,
+          "rel_l2": 0.0005822087987326086
+        },
+        "dV": {
+          "max_abs": 0.0030050277709960938,
+          "rel_l2": 0.00042895431397482753
+        }
+      },
+      "initial_tolerance": {
+        "rtol": 0.05,
+        "atol": 0.05
+      },
+      "note": "Observed errors against FP32 dense attention. The initial tolerance is not a pass by itself."
+    },
+    {
+      "length": 256,
+      "status": "compared",
+      "dtype": "fp16",
+      "backend": "pytorch_sdpa_mem_efficient",
+      "selected_benchmark_dtype": "fp16",
+      "backend_verification_scope": "aten_dispatch_operator",
+      "backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "implementation": "pytorch_sdpa_single_gpu",
+      "forward_max_abs": 0.0016531944274902344,
+      "forward_rel_l2": 0.00040658601210452616,
+      "gradient_errors": {
+        "dQ": {
+          "max_abs": 0.0020439624786376953,
+          "rel_l2": 0.0005878498195670545
+        },
+        "dK": {
+          "max_abs": 0.0022656917572021484,
+          "rel_l2": 0.0005840312805958092
+        },
+        "dV": {
+          "max_abs": 0.0028748512268066406,
+          "rel_l2": 0.0004346031346358359
+        }
+      },
+      "initial_tolerance": {
+        "rtol": 0.05,
+        "atol": 0.05
+      },
+      "note": "Observed errors against FP32 dense attention. The initial tolerance is not a pass by itself."
+    },
+    {
+      "length": 512,
+      "status": "compared",
+      "dtype": "fp16",
+      "backend": "pytorch_sdpa_mem_efficient",
+      "selected_benchmark_dtype": "fp16",
+      "backend_verification_scope": "aten_dispatch_operator",
+      "backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "implementation": "pytorch_sdpa_single_gpu",
+      "forward_max_abs": 0.0016531944274902344,
+      "forward_rel_l2": 0.0004146154969930649,
+      "gradient_errors": {
+        "dQ": {
+          "max_abs": 0.0020439624786376953,
+          "rel_l2": 0.0005917277885600924
+        },
+        "dK": {
+          "max_abs": 0.002665281295776367,
+          "rel_l2": 0.0005888809682801366
+        },
+        "dV": {
+          "max_abs": 0.002357959747314453,
+          "rel_l2": 0.00043774009100161493
+        }
+      },
+      "initial_tolerance": {
+        "rtol": 0.05,
+        "atol": 0.05
+      },
+      "note": "Observed errors against FP32 dense attention. The initial tolerance is not a pass by itself."
+    },
+    {
+      "length": 1024,
+      "status": "compared",
+      "dtype": "fp16",
+      "backend": "pytorch_sdpa_mem_efficient",
+      "selected_benchmark_dtype": "fp16",
+      "backend_verification_scope": "aten_dispatch_operator",
+      "backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "implementation": "pytorch_sdpa_single_gpu",
+      "forward_max_abs": 0.0016531944274902344,
+      "forward_rel_l2": 0.00042105832835659385,
+      "gradient_errors": {
+        "dQ": {
+          "max_abs": 0.0020439624786376953,
+          "rel_l2": 0.0005945180309936404
+        },
+        "dK": {
+          "max_abs": 0.0024318695068359375,
+          "rel_l2": 0.0005905826692469418
+        },
+        "dV": {
+          "max_abs": 0.0032181739807128906,
+          "rel_l2": 0.00044286067713983357
+        }
+      },
+      "initial_tolerance": {
+        "rtol": 0.05,
+        "atol": 0.05
+      },
+      "note": "Observed errors against FP32 dense attention. The initial tolerance is not a pass by itself."
+    },
+    {
+      "length": 2048,
+      "status": "compared",
+      "dtype": "fp16",
+      "backend": "pytorch_sdpa_mem_efficient",
+      "selected_benchmark_dtype": "fp16",
+      "backend_verification_scope": "aten_dispatch_operator",
+      "backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "implementation": "pytorch_sdpa_single_gpu",
+      "forward_max_abs": 0.0016531944274902344,
+      "forward_rel_l2": 0.0004266866890247911,
+      "gradient_errors": {
+        "dQ": {
+          "max_abs": 0.0020439624786376953,
+          "rel_l2": 0.0005968810874037445
+        },
+        "dK": {
+          "max_abs": 0.0027489662170410156,
+          "rel_l2": 0.00059221574338153
+        },
+        "dV": {
+          "max_abs": 0.002334117889404297,
+          "rel_l2": 0.00044646524474956095
+        }
+      },
+      "initial_tolerance": {
+        "rtol": 0.05,
+        "atol": 0.05
+      },
+      "note": "Observed errors against FP32 dense attention. The initial tolerance is not a pass by itself."
+    }
+  ],
+  "ulysses_correctness": [
+    {
+      "attention_backend": "pytorch_sdpa",
+      "causal_check": "pass",
+      "causal_earlier_max_abs": 0.0,
+      "causal_last_max_abs": 3.745849609375,
+      "cuda_execution": "RUN",
+      "dK": {
+        "finite": true,
+        "max_abs": 0.002091646194458008,
+        "relative_l2": 0.0005822087916289649,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "dQ": {
+        "finite": true,
+        "max_abs": 0.0020439624786376953,
+        "relative_l2": 0.0005844904962559997,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "dV": {
+        "finite": true,
+        "max_abs": 0.0030050277709960938,
+        "relative_l2": 0.0004289543266612735,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "diagnostic": false,
+      "dtype": "fp16",
+      "global_sequence_length": 128,
+      "method": "ulysses",
+      "optimizer_step_changed_parameter": true,
+      "origin": "correctness",
+      "output": {
+        "finite": true,
+        "max_abs": 0.0016531944274902344,
+        "relative_l2": 0.0003966867694639381,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "phase": "forward_backward",
+      "placement": "ulysses_low",
+      "status": "success",
+      "tolerance": 0.05,
+      "topology": "single_node",
+      "variant": "default",
+      "world_size": 2
+    },
+    {
+      "attention_backend": "pytorch_sdpa",
+      "causal_check": "pass",
+      "causal_earlier_max_abs": 0.0,
+      "causal_last_max_abs": 3.050567626953125,
+      "cuda_execution": "RUN",
+      "dK": {
+        "finite": true,
+        "max_abs": 0.0022656917572021484,
+        "relative_l2": 0.0005840312874129567,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "dQ": {
+        "finite": true,
+        "max_abs": 0.0020439624786376953,
+        "relative_l2": 0.0005878498314980553,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "dV": {
+        "finite": true,
+        "max_abs": 0.0028748512268066406,
+        "relative_l2": 0.00043460314355279236,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "diagnostic": false,
+      "dtype": "fp16",
+      "global_sequence_length": 256,
+      "method": "ulysses",
+      "optimizer_step_changed_parameter": true,
+      "origin": "correctness",
+      "output": {
+        "finite": true,
+        "max_abs": 0.0016531944274902344,
+        "relative_l2": 0.0004065860254457719,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "phase": "forward_backward",
+      "placement": "ulysses_low",
+      "status": "success",
+      "tolerance": 0.05,
+      "topology": "single_node",
+      "variant": "default",
+      "world_size": 2
+    },
+    {
+      "attention_backend": "pytorch_sdpa",
+      "causal_check": "pass",
+      "causal_earlier_max_abs": 0.0,
+      "causal_last_max_abs": 3.3525390625,
+      "cuda_execution": "RUN",
+      "dK": {
+        "finite": true,
+        "max_abs": 0.002665281295776367,
+        "relative_l2": 0.0005888809893056466,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "dQ": {
+        "finite": true,
+        "max_abs": 0.0020439624786376953,
+        "relative_l2": 0.0005917279142659187,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "dV": {
+        "finite": true,
+        "max_abs": 0.002357959747314453,
+        "relative_l2": 0.00043774008190288334,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "diagnostic": false,
+      "dtype": "fp16",
+      "global_sequence_length": 512,
+      "method": "ulysses",
+      "optimizer_step_changed_parameter": true,
+      "origin": "correctness",
+      "output": {
+        "finite": true,
+        "max_abs": 0.0016531944274902344,
+        "relative_l2": 0.0004146154853604006,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "phase": "forward_backward",
+      "placement": "ulysses_low",
+      "status": "success",
+      "tolerance": 0.05,
+      "topology": "single_node",
+      "variant": "default",
+      "world_size": 2
+    },
+    {
+      "attention_backend": "pytorch_sdpa",
+      "causal_check": "pass",
+      "causal_earlier_max_abs": 0.0,
+      "causal_last_max_abs": 2.9547882080078125,
+      "cuda_execution": "RUN",
+      "dK": {
+        "finite": true,
+        "max_abs": 0.0024318695068359375,
+        "relative_l2": 0.0005905826402481965,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "dQ": {
+        "finite": true,
+        "max_abs": 0.0020439624786376953,
+        "relative_l2": 0.0005945187345101974,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "dV": {
+        "finite": true,
+        "max_abs": 0.0032181739807128906,
+        "relative_l2": 0.0004428606675086422,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "diagnostic": false,
+      "dtype": "fp16",
+      "global_sequence_length": 1024,
+      "method": "ulysses",
+      "optimizer_step_changed_parameter": true,
+      "origin": "correctness",
+      "output": {
+        "finite": true,
+        "max_abs": 0.0016531944274902344,
+        "relative_l2": 0.0004210583210399507,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "phase": "forward_backward",
+      "placement": "ulysses_low",
+      "status": "success",
+      "tolerance": 0.05,
+      "topology": "single_node",
+      "variant": "default",
+      "world_size": 2
+    },
+    {
+      "attention_backend": "pytorch_sdpa",
+      "causal_check": "pass",
+      "causal_earlier_max_abs": 0.0,
+      "causal_last_max_abs": 2.892425537109375,
+      "cuda_execution": "RUN",
+      "dK": {
+        "finite": true,
+        "max_abs": 0.0027489662170410156,
+        "relative_l2": 0.0005922157442986141,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "dQ": {
+        "finite": true,
+        "max_abs": 0.0020439624786376953,
+        "relative_l2": 0.0005968815546150058,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "dV": {
+        "finite": true,
+        "max_abs": 0.002334117889404297,
+        "relative_l2": 0.00044646525725485224,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "diagnostic": false,
+      "dtype": "fp16",
+      "global_sequence_length": 2048,
+      "method": "ulysses",
+      "optimizer_step_changed_parameter": true,
+      "origin": "correctness",
+      "output": {
+        "finite": true,
+        "max_abs": 0.0016531944274902344,
+        "relative_l2": 0.00042668669661379195,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "phase": "forward_backward",
+      "placement": "ulysses_low",
+      "status": "success",
+      "tolerance": 0.05,
+      "topology": "single_node",
+      "variant": "default",
+      "world_size": 2
+    },
+    {
+      "attention_backend": "pytorch_sdpa",
+      "causal_check": "pass",
+      "causal_earlier_max_abs": 0.0,
+      "causal_last_max_abs": 2.73675537109375,
+      "cuda_execution": "RUN",
+      "dK": {
+        "finite": true,
+        "max_abs": 0.0022819042205810547,
+        "relative_l2": 0.0005941672502944874,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "dQ": {
+        "finite": true,
+        "max_abs": 0.0020439624786376953,
+        "relative_l2": 0.0005987280616529107,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "dV": {
+        "finite": true,
+        "max_abs": 0.0022144317626953125,
+        "relative_l2": 0.00045115991907231746,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "diagnostic": false,
+      "dtype": "fp16",
+      "global_sequence_length": 4096,
+      "method": "ulysses",
+      "optimizer_step_changed_parameter": true,
+      "origin": "correctness",
+      "output": {
+        "finite": true,
+        "max_abs": 0.0016531944274902344,
+        "relative_l2": 0.0004315966443871111,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "phase": "forward_backward",
+      "placement": "ulysses_low",
+      "status": "success",
+      "tolerance": 0.05,
+      "topology": "single_node",
+      "variant": "default",
+      "world_size": 2
+    },
+    {
+      "attention_backend": "pytorch_sdpa",
+      "causal_check": "pass",
+      "causal_earlier_max_abs": 0.0,
+      "causal_last_max_abs": 3.0562286376953125,
+      "cuda_execution": "RUN",
+      "dK": {
+        "finite": true,
+        "max_abs": 0.0021671056747436523,
+        "relative_l2": 0.0005969805740313897,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "dQ": {
+        "finite": true,
+        "max_abs": 0.0020439624786376953,
+        "relative_l2": 0.0006010650714749971,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "dV": {
+        "finite": true,
+        "max_abs": 0.002496004104614258,
+        "relative_l2": 0.0004523843474743036,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "diagnostic": false,
+      "dtype": "fp16",
+      "global_sequence_length": 8192,
+      "method": "ulysses",
+      "optimizer_step_changed_parameter": true,
+      "origin": "correctness",
+      "output": {
+        "finite": true,
+        "max_abs": 0.0016531944274902344,
+        "relative_l2": 0.0004355201223611894,
+        "shape_ok": true,
+        "tolerance": 0.05,
+        "within_tolerance": true
+      },
+      "phase": "forward_backward",
+      "placement": "ulysses_low",
+      "status": "success",
+      "tolerance": 0.05,
+      "topology": "single_node",
+      "variant": "default",
+      "world_size": 2
+    }
+  ],
+  "limits": [
+    "Colab and Kaggle are different hosts and PyTorch builds, so their times are not a speedup pair.",
+    "The Kaggle speedup uses the same-machine single-GPU baseline.",
+    "Ulysses includes shard validation; its SDPA operator field reflects only a probe.",
+    "Ulysses forward allocations include an unused output gradient.",
+    "Only Colab lengths through 2048 and Ulysses through 8192 have FP32 records.",
+    "Pair counts and payload volumes are analytical.",
+    "Ring Attention, DistFlashAttn, USP, Nsight overlap, and two-server 100 Gb Ethernet were not measured."
+  ]
+}

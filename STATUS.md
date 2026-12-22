@@ -4,18 +4,18 @@ Course: CSE598/EEE589 Project 05. Experiment definition in this repository: `con
 
 Status values: `not_started`, `partial`, `blocked`, `verified`. A blocked or skipped item is not verified. Phase 1 local checks passed. The project is not complete.
 
-Host for every command below: Apple M4, no NVIDIA GPU. Python 3.12 virtualenv `.venv`, torch 2.15.0 with no CUDA build. Date: 2026-11-24.
+The table below reflects the 22 December 2026 submission. The phase logs retain earlier milestones. Local CPU checks used an Apple M4 with Python 3.12 and torch 2.15.0. GPU measurements came from Colab and Kaggle.
 
 ## Professor requirements
 
 | ID | Status | Evidence | What is missing |
 | --- | --- | --- | --- |
-| T1 | blocked | Adapters and `python -m spbench.benchmark` exist. On this host the command exits 2 and does not time Ring, DistFlashAttn, or Ulysses. | Successful runs from 2 GPUs upward, with a per-method capacity table and real OOM or censored status. No run IDs yet. |
-| T2 | blocked | Topology fields and the Nsight command builder are in the code. `scripts/preflight.sh` recorded that `nvidia-smi` is absent and refused to guess a NIC. | Matched PCIe and 100 GbE runs, verified transport, per-rank throughput and memory, and profiler traces. |
-| T3 | partial | Genuine USP is defined as both degrees greater than 1. CPU checks match dense attention for legal layouts. Zigzag query-owned pairs are exactly balanced: each rank owns \(c(S+1)\) pairs. `basic` + `ring_low` is rejected (132 matrix rows) because it is not causal. | A successful 4-GPU (or larger) hybrid run, and measured per-rank kernel time. The pair-count identity is not that measurement. |
-| D1 | partial | Notebook 04 drew throughput and memory figures from the historical Tesla T4 FP16 baseline. Its saved warnings show that memory-efficient SDPA was runtime-disabled, so the exact backend for those rows is unverified. | Comparable, backend-verified results for Ring, DistFlashAttn, Ulysses, and USP. |
-| D2 | not_started | `reports/decision_guide.md` and `reports/generated/decision_guide_status.md` both say no choice can be made. | A 1–2 page PDF whose choices cite measured run IDs. |
-| P1 | partial | `reports/preliminary_findings.md`, `docs/upstream_audit.md`, CPU tests, dry-run, notebook 01 on Colab, and the T4 baseline ZIP from notebook 02. | Distributed GPU measurements. The Mac still has no CUDA device. |
+| T1 | partial | FP16 Ulysses ran on two Kaggle T4s through length 8192, with correctness and three timing repeats. Capacity is censored at that approved grid. | Ring and DistFlashAttn GPU timings, 4-GPU and 8-GPU runs, and a confirmed OOM or a longer censored grid. |
+| T2 | blocked | One-machine NCCL passed on Kaggle. Ulysses throughput and memory were recorded. `nvidia-smi topo` was not captured, so the machine is not labeled PCIe or NVLink. | Matched PCIe and 100 GbE runs, verified transport, and Nsight traces. |
+| T3 | partial | Genuine USP is defined as both degrees greater than 1. CPU checks match dense attention for legal layouts. Zigzag query-owned pairs are exactly balanced. `basic` + `ring_low` is rejected because it is not causal. | A successful 4-GPU (or larger) hybrid run, and measured per-rank kernel time. The pair-count identity is not that measurement. |
+| D1 | partial | Scaling figures use the 22 December Colab and Kaggle measurements. Only the single-GPU baseline verified SDPA dispatch at the workload shape. | Comparable results for Ring, DistFlashAttn, and USP. |
+| D2 | verified for the available evidence | The [one-page decision guide](reports/decision_guide.pdf) compares one-GPU SDPA and two-GPU Ulysses on the measured Kaggle host. | Recommendations across methods and networks after server runs. |
+| P1 | verified for the available hardware | `reports/final_report.pdf` records the CPU checks, the Colab T4 baseline through 32768, and the Kaggle two-GPU Ulysses run. | The assigned multi-GPU server measurements. |
 
 ## Phase 1 acceptance
 
@@ -182,4 +182,10 @@ Forward step time on that pilot was 1.556 ms at length 128, 2.598 ms at 256, and
 
 The Colab table now uses the median of the three repeat medians. Forward length 8192 is 350,032 tokens/s, not the pooled 387,685. Derived TFLOP/s uses the causal multiply-add convention and the measured step time. It is not a profiler FLOP count.
 
-No new GPU timing was taken on 22 December. The Mac still has no NVIDIA GPU.
+## 22 December 2026 GPU measurements and submission report
+
+Notebook 01 produced `results/phase1_evidence_20261222T081432Z.zip`. Notebook 02 produced `results/baseline_evidence_20261222T084402Z.zip`: one Colab Tesla T4, PyTorch 2.14.1+cu130, FP16, verified operator `aten::_scaled_dot_product_efficient_attention`, lengths 128 through 32768, three repeats, capacity censored at 32768.
+
+The first Kaggle session of that day, `results/kaggle_ulysses_20261222/kaggle_two_gpu_evidence_20261222T092928Z.zip`, timed Ulysses through length 4096 and recorded return code 1 at the length-8192 correctness launch. The complete rerun is `results/kaggle_ulysses_20261222_rerun/kaggle_two_gpu_evidence_20261222T104755Z.zip`. That session used commit `92b4f2485a824597235bdd17c3c9d6b542a4a998`, two Tesla T4s, and PyTorch 2.11.0+cu130. NCCL passed. The same-machine single-GPU baseline completed through length 16384. Ulysses correctness returned 0 through length 8192. All 42 timing cases returned 0.
+
+The submission report is `reports/final_report.pdf`. The decision guide is `reports/decision_guide.pdf`. The recommendations compare only Kaggle SDPA and validation-enabled Ulysses. Ring Attention, DistFlashAttn, USP, Nsight overlap, and two-server 100 Gb Ethernet remain unmeasured. See `reports/SUBMISSION.md` for the independent verification procedure and launcher provenance.

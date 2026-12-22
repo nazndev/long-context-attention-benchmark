@@ -1,16 +1,23 @@
-# Long-sequence attention benchmark
+# Long Sequence Attention Across GPUs
 
-CSE598/EEE589 Project 05. Compare Ring Attention, DistFlashAttn, DeepSpeed Ulysses, and Unified Sequence Parallelism on long causal sequences. The experiment definition that belongs in the repository is `configs/benchmark.yaml`.
+North South University · CSE598.1 · Project 05 · Submission v1.2
+
+[Research paper (PDF)](reports/final_report.pdf) · [Decision guide (PDF)](reports/decision_guide.pdf) · [Measurement summary (JSON)](reports/generated/submission_analysis.json) · [Verification instructions](reports/SUBMISSION.md)
+
+This project compares the layouts of Ring Attention, DistFlashAttn, DeepSpeed Ulysses and Unified Sequence Parallelism. The GPU experiments compare PyTorch SDPA on one Tesla T4 with DeepSpeed Ulysses on two T4s on the same Kaggle host.
+
+The public repository contains the source, report, figures and aggregate results. The raw evidence archives contain machine identifiers and are supplied separately to reviewers. The archive verifier and figure rebuild require those files; the CPU tests do not.
 
 ## Current validation and measurement status
 
 - CPU validation is complete; see `STATUS.md` for the latest test results.
-- A single-GPU Tesla T4 FP16 SDPA baseline was measured for sequence lengths 1024, 2048, 4096, 8192, and 16384, with three independent repeats. The paper table uses the median of the repeat medians. Capacity is censored at that grid limit, not a hardware maximum.
-- Kaggle, two Tesla T4s, commit `a10eb51ac30a8620e86e6423515e1743b203d923`: NCCL smoke passed, and FP16 DeepSpeed Ulysses correctness plus small forward and forward-backward timings passed at lengths 128, 256, and 512. Those lengths are overhead-bound. That is not the bf16 research grid.
-- `reports/available_hardware_findings.md` records the re-analysis. Longer Colab and Kaggle grids are prepared and have not been re-run yet.
-- Ring Attention, DistFlashAttn, USP, Nsight overlap, and two-server 100 Gb Ethernet have not passed.
+- A single-GPU Tesla T4 FP16 SDPA baseline was measured on 22 December 2026 for sequence lengths 128 through 32768, with three independent repeats. Capacity is censored at that grid limit, not a hardware maximum.
+- Kaggle, two Tesla T4s, commit `92b4f2485a824597235bdd17c3c9d6b542a4a998`: NCCL smoke passed, a same-machine single-GPU baseline ran through length 16384, and FP16 DeepSpeed Ulysses correctness plus three timing repeats passed through length 8192.
+- At 8,192 tokens the validation-enabled Ulysses wrapper reached 1.519× the same-host one-GPU median throughput with backward and 0.913× for forward. The forward-only allocation policies differed. Ring Attention, DistFlashAttn, hybrid USP, Nsight overlap and two-server 100 Gb Ethernet remain unmeasured.
 
-`reports/preliminary_findings.md` and `reports/available_hardware_findings.md` separate analytical checks, measured evidence, and pending work.
+See the [paper source](reports/final_report.md) for the analysis, [hardware findings](reports/available_hardware_findings.md) for a shorter summary, and [benchmark configuration](configs/benchmark.yaml) for the planned research grid.
+
+To assemble a private reviewer ZIP with both Git revisions and the four evidence archives present, run `python3 scripts/package_submission.py`. To preserve a release, run `python3 scripts/package_submission.py --archive vX.Y` with a new version number. Existing snapshots in `reports/versions/` are never overwritten.
 
 ## Run notebooks 01 and 02 on a fresh Colab GPU runtime
 
@@ -34,7 +41,7 @@ Use a new runtime so the baseline does not depend on notebook 01's kernel state.
 3. **Runtime → Run all.** Do not edit the configuration cell.
 4. Download the baseline ZIP from the last cell.
 
-Notebook 02 prints the GPU name, architecture, total/free memory, native BF16 hardware capability, and PyTorch BF16 operation support separately. A T4 uses FP16. New SDPA runs require a profiler-visible ATen dispatch operator. Forward and forward-plus-backward run in separate subprocesses for lengths 128, 256, 512, 1024, 2048, 4096, 8192, 16384, and 32768; the configured three independent repetitions use unique run IDs, and warmups remain separate from measured iterations. Correctness is checked at 128, 256, 512, 1024, and 2048 and written into the ZIP. An out-of-memory failure is preserved and stops further lengths in that phase. If every length finishes, the manifest records a tested upper bound and does not call it the hardware maximum. Figures summarize complete successful runs and withhold failures or incomplete rank groups.
+Notebook 02 prints the GPU name, architecture, total/free memory, native BF16 hardware capability, and PyTorch BF16 operation support separately. A T4 uses FP16. New single-GPU SDPA runs require a profiler-visible ATen dispatch operator. Forward and forward-plus-backward run in separate subprocesses for lengths 128, 256, 512, 1024, 2048, 4096, 8192, 16384, and 32768; three repetitions use unique run IDs, and warmups remain separate from measured iterations. Correctness is checked at 128, 256, 512, 1024, and 2048 and written into the ZIP. An out-of-memory failure is preserved and stops further lengths in that phase. If every length finishes, the last successful length is a lower bound on feasible capacity. Figures summarize complete successful runs and withhold failures or incomplete rank groups.
 
 Bring those downloaded ZIPs back. They are the single-GPU measurements. This Mac cannot produce them.
 

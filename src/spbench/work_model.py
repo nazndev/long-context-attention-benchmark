@@ -166,6 +166,37 @@ def explain_not_constant_flops(tokens_per_gpu: int, gpu_count: int) -> str:
     )
 
 
+def causal_attention_flops(
+    batch_size: int,
+    heads: int,
+    sequence_length: int,
+    head_dim: int,
+    phase: str = "forward",
+) -> int:
+    """Causal attention FLOPs with multiply-add counted as two FLOPs.
+
+    Forward counts the QK and PV products on the causal triangle. Softmax is
+    omitted. Forward-plus-backward is reported as twice the forward count, which
+    is a bookkeeping convention rather than a profiler measurement.
+    """
+
+    if min(batch_size, heads, sequence_length, head_dim) < 1:
+        raise InvalidConfiguration("FLOP inputs must be positive")
+    if phase not in {"forward", "forward_backward"}:
+        raise InvalidConfiguration(f"unknown phase {phase!r}")
+    pairs = full_causal_pairs(sequence_length)
+    forward = 4 * batch_size * heads * pairs * head_dim
+    if phase == "forward":
+        return forward
+    return 2 * forward
+
+
+def achieved_tflops(flops: int, step_seconds: float) -> float | None:
+    if step_seconds <= 0:
+        return None
+    return flops / step_seconds / 1e12
+
+
 def ulysses_communication_elements(sequence_length: int, heads: int, head_dim: int, world_size: int, qkv_tensors: int = 3) -> float | None:
     """Elements moved by one all-to-all of a sequence-sharded Q, K, or V tensor, per rank.
 
@@ -195,4 +226,15 @@ def ring_forward_kv_elements(sequence_length: int, heads: int, head_dim: int, wo
         return None
     block = (sequence_length // world_size) * heads * head_dim
     return 2 * block * (world_size - 1)
+
+
+def communication_bytes(elements: float | None, dtype: str) -> float | None:
+    """Convert an element count to bytes. FP16 and BF16 are 2 bytes; FP32 is 4."""
+
+    if elements is None:
+        return None
+    width = {"fp16": 2, "bf16": 2, "fp32": 4}.get(dtype)
+    if width is None:
+        raise InvalidConfiguration(f"unsupported dtype for byte count {dtype!r}")
+    return float(elements) * width
 

@@ -29,6 +29,54 @@ def reference_attention(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, causa
     return torch.einsum("bhqk,bkhd->bqhd", probabilities, v)
 
 
+def reference_attention_chunked(
+    q: torch.Tensor,
+    k: torch.Tensor,
+    v: torch.Tensor,
+    causal: bool = True,
+    block_size: int = 256,
+) -> torch.Tensor:
+    """Same dense causal attention as ``reference_attention``, without an S-by-S score tensor.
+
+    Query rows are evaluated in blocks. The arithmetic is still the FP32 softmax
+    reference. This path exists so correctness can run past the length where a
+    full score matrix no longer fits.
+    """
+
+    if q.ndim != 4 or k.shape != q.shape or v.shape != q.shape:
+        raise InvalidConfiguration("reference attention expects matching BSHD Q, K, and V")
+    if block_size < 1:
+        raise InvalidConfiguration("block_size must be positive")
+    scale = 1.0 / math.sqrt(q.shape[-1])
+    length = q.shape[1]
+    output = torch.empty_like(q)
+    key_index = torch.arange(length, device=q.device)
+    for start in range(0, length, block_size):
+        end = min(length, start + block_size)
+        scores = torch.einsum("bqhd,bkhd->bhqk", q[:, start:end], k) * scale
+        if causal:
+            query_index = torch.arange(start, end, device=q.device)
+            future = key_index.unsqueeze(0) > query_index.unsqueeze(1)
+            scores = scores.masked_fill(future.view(1, 1, end - start, length), float("-inf"))
+        probabilities = torch.softmax(scores, dim=-1)
+        output[:, start:end] = torch.einsum("bhqk,bkhd->bqhd", probabilities, v)
+    return output
+
+
+def reference_attention_for_length(
+    q: torch.Tensor,
+    k: torch.Tensor,
+    v: torch.Tensor,
+    causal: bool = True,
+    dense_limit: int = 512,
+) -> torch.Tensor:
+    """Dense reference at short lengths, chunked reference above ``dense_limit``."""
+
+    if q.shape[1] <= dense_limit:
+        return reference_attention(q, k, v, causal=causal)
+    return reference_attention_chunked(q, k, v, causal=causal)
+
+
 def block_attention(
     q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, causal: bool
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:

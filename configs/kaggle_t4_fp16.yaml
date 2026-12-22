@@ -31,6 +31,9 @@ sequence_lengths:
   - 524288
   - 1048576
 colab_baseline_sequence_lengths:
+  - 128
+  - 256
+  - 512
   - 1024
   - 2048
   - 4096
@@ -40,6 +43,27 @@ correctness_lengths:
   - 128
   - 256
   - 512
+  - 1024
+  - 2048
+  - 4096
+  - 8192
+kaggle_timing_sequence_lengths:
+  - 128
+  - 256
+  - 512
+  - 1024
+  - 2048
+  - 4096
+  - 8192
+kaggle_baseline_sequence_lengths:
+  - 128
+  - 256
+  - 512
+  - 1024
+  - 2048
+  - 4096
+  - 8192
+  - 16384
 gpu_counts:
   - 2
   - 4

@@ -173,3 +173,13 @@ The small benchmark then ran 5 warmups and 10 measured iterations for forward an
 | 512 | forward-backward | 129315.6 | 15.07 | 36 |
 
 Both ranks recorded the same peaks on this run. This is not a full matrix, not BF16, not Ring Attention, and not a two-server result. Archive: `results/kaggle_ulysses_v7/kaggle_two_gpu_evidence_20261218T044029Z.zip`.
+
+Forward step time on that pilot was 1.556 ms at length 128, 2.598 ms at 256, and 1.583 ms at 512. Throughput rose mainly because each step carried more tokens. The output and dQ maximum absolute errors match the 18 December Colab single-GPU FP16 comparison at the same lengths. Colab and Kaggle are different hosts, so that match is not a speedup measurement. The re-analysis is in `reports/available_hardware_findings.md`. Longer Kaggle lengths, three timing repeats, and a same-machine single-GPU baseline are prepared in the notebooks and have not been run yet.
+
+## Available-hardware re-analysis on 2026-12-22
+
+`.venv/bin/python -m pytest -q` passed 144 tests. The new tests cover the chunked float32 reference, causal FLOP counts, analytical communication bytes, assigned-shape CPU schedules, and across-repeat summaries.
+
+The Colab table now uses the median of the three repeat medians. Forward length 8192 is 350,032 tokens/s, not the pooled 387,685. Derived TFLOP/s uses the causal multiply-add convention and the measured step time. It is not a profiler FLOP count.
+
+No new GPU timing was taken on 22 December. The Mac still has no NVIDIA GPU.

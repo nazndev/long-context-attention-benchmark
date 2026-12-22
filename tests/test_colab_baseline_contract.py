@@ -70,6 +70,7 @@ def test_colab_notebooks_use_one_verified_immutable_source_pin():
         Path("notebooks/01_colab_setup_and_preliminary.ipynb"),
         Path("notebooks/02_colab_single_gpu_baseline.ipynb"),
         Path("notebooks/03_distributed_gpu_experiments.ipynb"),
+        Path("notebooks/03_kaggle_two_gpu.ipynb"),
         Path("notebooks/04_results_and_decision_guide.ipynb"),
     ]
     assert all(path.is_file() for path in notebook_paths)

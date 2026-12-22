@@ -86,6 +86,44 @@ def test_ring_basic_noncausal_matches_and_zigzag_noncausal_is_rejected():
     raise AssertionError("zigzag noncausal should be unavailable")
 
 
+def test_assigned_shape_schedules_match_dense_attention_at_short_length():
+    """Paper shape H=32, D=64, at a short CPU length. Not a GPU result."""
+
+    query, key, value, incoming = _tensors(32, heads=32, dim=64)
+    _assert_grads(
+        query,
+        key,
+        value,
+        incoming,
+        lambda q, k, v: ring_attention_global(q, k, v, 2, "zigzag", True).output,
+        "ring zigzag assigned shape",
+    )
+    _assert_grads(
+        query,
+        key,
+        value,
+        incoming,
+        lambda q, k, v: ulysses_attention_global(q, k, v, 2, True).output,
+        "ulysses assigned shape",
+    )
+    _assert_grads(
+        query,
+        key,
+        value,
+        incoming,
+        lambda q, k, v: distflash_attention_global(q, k, v, 2, True).output,
+        "distflash assigned shape",
+    )
+    _assert_grads(
+        query,
+        key,
+        value,
+        incoming,
+        lambda q, k, v: usp_attention_global(q, k, v, 2, 2, "zigzag", "ulysses_low", True).output,
+        "usp assigned shape",
+    )
+
+
 def test_ulysses_matches_reference_and_balances_heads():
     query, key, value, incoming = _tensors(16, heads=4, dim=8)
     result = ulysses_attention_global(query, key, value, world_size=4, causal=True)

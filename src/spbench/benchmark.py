@@ -329,6 +329,22 @@ def run_worker(args, case: Case) -> int:
             dtype = torch.float16
         else:
             raise UnavailableBackend(f"unsupported timed dtype {case.dtype}")
+        sdpa_backend = None
+        sdpa_backend_operator = None
+        sdpa_backend_verification = None
+        sdpa_backend_fallback = None
+        if case.method == "ulysses":
+            from spbench.baseline import _SDPA_EXPECTED_OPERATORS, _probe_sdpa_backend
+
+            sdpa_backend, sdpa_errors = _probe_sdpa_backend(dtype)
+            if sdpa_backend == "unknown":
+                raise UnavailableBackend(
+                    "Ulysses local attention is PyTorch SDPA, but no named backend was verified. "
+                    + "; ".join(sdpa_errors)
+                )
+            sdpa_backend_operator = _SDPA_EXPECTED_OPERATORS[sdpa_backend]
+            sdpa_backend_verification = "aten_dispatch_operator"
+            sdpa_backend_fallback = sdpa_backend != "pytorch_sdpa_flash"
         positions = _positions_for(case, rank)
         query = generate_bshd(positions, case.batch_size, case.heads, case.head_dim, seed, "q").to(device=device, dtype=dtype)
         key = generate_bshd(positions, case.batch_size, case.heads, case.head_dim, seed, "k").to(device=device, dtype=dtype)
@@ -429,6 +445,10 @@ def run_worker(args, case: Case) -> int:
                     "selected_benchmark_dtype": case.dtype,
                     "bf16_native_hardware": native_bf16_capable(props.major, props.minor),
                     "bf16_pytorch_supported": pytorch_bf16_supported,
+                    "sdpa_backend": sdpa_backend,
+                    "sdpa_backend_operator": sdpa_backend_operator,
+                    "sdpa_backend_verification": sdpa_backend_verification,
+                    "sdpa_backend_fallback": sdpa_backend_fallback,
                     "causal": True,
                     "phase": case.phase,
                     "seed": seed,
@@ -453,6 +473,28 @@ def run_worker(args, case: Case) -> int:
                 }
             )
             records.append(record)
+        warmup_records = []
+        for iteration in range(warmup_iterations):
+            warmup = dict(records[0])
+            warmup.update(
+                {
+                    "iteration": iteration,
+                    "iteration_kind": "warmup",
+                    "step_seconds": None,
+                    "max_rank_step_seconds": None,
+                    "global_tokens_per_second": None,
+                    "peak_allocated_mib": None,
+                    "peak_reserved_mib": None,
+                    "device_peak_sampled_mib": None,
+                    "compute_active_ms": None,
+                    "communication_active_ms": None,
+                    "overlap_ms": None,
+                    "overlap_fraction": None,
+                    "trace_path": None,
+                }
+            )
+            warmup_records.append(warmup)
+        records = warmup_records + records
         if args.output:
             destination = Path(args.output)
             if case.world_size > 1:

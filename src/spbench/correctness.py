@@ -120,12 +120,12 @@ def compare_tensors(actual: torch.Tensor, expected: torch.Tensor, tolerance: flo
 def causal_reference_ignores_future_keys(query: torch.Tensor, key: torch.Tensor, value: torch.Tensor) -> bool:
     """A future key change must not change an earlier query's reference output."""
 
-    from spbench.attention_math import reference_attention
+    from spbench.attention_math import reference_attention_for_length
 
-    baseline = reference_attention(query, key, value, causal=True)
+    baseline = reference_attention_for_length(query, key, value, causal=True)
     changed_key = key.clone()
     changed_key[:, -1] = changed_key[:, -1] + 10
-    changed = reference_attention(query, changed_key, value, causal=True)
+    changed = reference_attention_for_length(query, changed_key, value, causal=True)
     if query.shape[1] < 2:
         raise ValueError("causal check needs at least two tokens")
     earlier = max_abs_error(changed[:, :-1], baseline[:, :-1])

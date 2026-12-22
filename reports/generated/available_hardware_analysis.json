@@ -1,0 +1,1032 @@
+{
+  "colab_zip": "results/baseline_evidence_20261218T041600Z.zip",
+  "kaggle_evidence": "results/kaggle_ulysses_v7/kaggle_two_gpu_evidence_20261218T044029Z",
+  "colab_measured": [
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 1024,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "07e8a4fba5bfe8d951d74e75bcafd9cd5e5f3d46",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        1151073.153433802,
+        1140535.9215128927,
+        1160828.6143395551
+      ],
+      "across_repeat_median_tokens_per_second": 1151073.153433802,
+      "across_repeat_min_tokens_per_second": 1140535.9215128927,
+      "across_repeat_max_tokens_per_second": 1160828.6143395551,
+      "across_repeat_cv": 0.0072005697596200435,
+      "pooled_median_tokens_per_second": 1150702.408805702,
+      "pooled_p25_tokens_per_second": 1132822.3793751013,
+      "pooled_p75_tokens_per_second": 1160970.4263862325,
+      "across_repeat_median_step_seconds": 0.0008896074999995562,
+      "peak_allocated_mib": 16.0009765625,
+      "peak_reserved_mib": 22.0,
+      "analytical_causal_flops": 4299161600,
+      "analytical_achieved_tflops": 4.832649904595166,
+      "analytical_t4_fp16_tensor_peak_tflops": 65.0,
+      "analytical_peak_fraction": 0.07434846007069486,
+      "note": "Throughput is measured. FLOPs, achieved TFLOP/s, and the T4 peak fraction are derived from the measured step time and the causal FLOP convention."
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 2048,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "07e8a4fba5bfe8d951d74e75bcafd9cd5e5f3d46",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        727657.5733240528,
+        709116.5238842079,
+        732489.3937097614
+      ],
+      "across_repeat_median_tokens_per_second": 727657.5733240528,
+      "across_repeat_min_tokens_per_second": 709116.5238842079,
+      "across_repeat_max_tokens_per_second": 732489.3937097614,
+      "across_repeat_cv": 0.013932213129028766,
+      "pooled_median_tokens_per_second": 724599.9753030429,
+      "pooled_p25_tokens_per_second": 712312.9328741311,
+      "pooled_p75_tokens_per_second": 731873.3103680322,
+      "across_repeat_median_step_seconds": 0.0028145129999757046,
+      "peak_allocated_mib": 32.0009765625,
+      "peak_reserved_mib": 42.0,
+      "analytical_causal_flops": 17188257792,
+      "analytical_achieved_tflops": 6.107009558011766,
+      "analytical_t4_fp16_tensor_peak_tflops": 65.0,
+      "analytical_peak_fraction": 0.09395399320018102,
+      "note": "Throughput is measured. FLOPs, achieved TFLOP/s, and the T4 peak fraction are derived from the measured step time and the causal FLOP convention."
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 4096,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "07e8a4fba5bfe8d951d74e75bcafd9cd5e5f3d46",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        405591.1595143302,
+        411239.0457511851,
+        406899.7165326065
+      ],
+      "across_repeat_median_tokens_per_second": 406899.7165326065,
+      "across_repeat_min_tokens_per_second": 405591.1595143302,
+      "across_repeat_max_tokens_per_second": 411239.0457511851,
+      "across_repeat_cv": 0.005917642671994592,
+      "pooled_median_tokens_per_second": 406899.7165326065,
+      "pooled_p25_tokens_per_second": 404730.29296634404,
+      "pooled_p75_tokens_per_second": 409213.8239398293,
+      "across_repeat_median_step_seconds": 0.010066363000021283,
+      "peak_allocated_mib": 64.0009765625,
+      "peak_reserved_mib": 66.0,
+      "analytical_causal_flops": 68736253952,
+      "analytical_achieved_tflops": 6.828310677039431,
+      "analytical_t4_fp16_tensor_peak_tflops": 65.0,
+      "analytical_peak_fraction": 0.10505093349291432,
+      "note": "Throughput is measured. FLOPs, achieved TFLOP/s, and the T4 peak fraction are derived from the measured step time and the causal FLOP convention."
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 8192,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "07e8a4fba5bfe8d951d74e75bcafd9cd5e5f3d46",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        389581.21117828536,
+        350032.0526331926,
+        348761.08450765396
+      ],
+      "across_repeat_median_tokens_per_second": 350032.0526331926,
+      "across_repeat_min_tokens_per_second": 348761.08450765396,
+      "across_repeat_max_tokens_per_second": 389581.21117828536,
+      "across_repeat_cv": 0.052234767484573924,
+      "pooled_median_tokens_per_second": 387685.15596108197,
+      "pooled_p25_tokens_per_second": 337501.7998919977,
+      "pooled_p75_tokens_per_second": 393753.9182186587,
+      "across_repeat_median_step_seconds": 0.023436459999999215,
+      "peak_allocated_mib": 128.0009765625,
+      "peak_reserved_mib": 130.0,
+      "analytical_causal_flops": 274911461376,
+      "analytical_achieved_tflops": 11.730076187957106,
+      "analytical_t4_fp16_tensor_peak_tflops": 65.0,
+      "analytical_peak_fraction": 0.1804627105839555,
+      "note": "Throughput is measured. FLOPs, achieved TFLOP/s, and the T4 peak fraction are derived from the measured step time and the causal FLOP convention."
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "global_sequence_length": 16384,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "07e8a4fba5bfe8d951d74e75bcafd9cd5e5f3d46",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        197597.03079374842,
+        196505.76038624224,
+        196120.6392188881
+      ],
+      "across_repeat_median_tokens_per_second": 196505.76038624224,
+      "across_repeat_min_tokens_per_second": 196120.6392188881,
+      "across_repeat_max_tokens_per_second": 197597.03079374842,
+      "across_repeat_cv": 0.003178252105201209,
+      "pooled_median_tokens_per_second": 196592.0698718353,
+      "pooled_p25_tokens_per_second": 196090.58235781424,
+      "pooled_p75_tokens_per_second": 197532.6643240053,
+      "across_repeat_median_step_seconds": 0.083376704999921,
+      "peak_allocated_mib": 256.0009765625,
+      "peak_reserved_mib": 258.0,
+      "analytical_causal_flops": 1099578736640,
+      "analytical_achieved_tflops": 13.188080971070299,
+      "analytical_t4_fp16_tensor_peak_tflops": 65.0,
+      "analytical_peak_fraction": 0.20289355340108153,
+      "note": "Throughput is measured. FLOPs, achieved TFLOP/s, and the T4 peak fraction are derived from the measured step time and the causal FLOP convention."
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 1024,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "07e8a4fba5bfe8d951d74e75bcafd9cd5e5f3d46",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        282142.1308275904,
+        281462.17485552764,
+        403001.6111424738
+      ],
+      "across_repeat_median_tokens_per_second": 282142.1308275904,
+      "across_repeat_min_tokens_per_second": 281462.17485552764,
+      "across_repeat_max_tokens_per_second": 403001.6111424738,
+      "across_repeat_cv": 0.1773255654020594,
+      "pooled_median_tokens_per_second": 283501.5974755196,
+      "pooled_p25_tokens_per_second": 280991.94129745255,
+      "pooled_p75_tokens_per_second": 398342.5215319381,
+      "across_repeat_median_step_seconds": 0.003629444000011972,
+      "peak_allocated_mib": 44.259765625,
+      "peak_reserved_mib": 62.0,
+      "analytical_causal_flops": 8598323200,
+      "analytical_achieved_tflops": 2.36904693941321,
+      "analytical_t4_fp16_tensor_peak_tflops": 65.0,
+      "analytical_peak_fraction": 0.03644687599097246,
+      "note": "Throughput is measured. FLOPs, achieved TFLOP/s, and the T4 peak fraction are derived from the measured step time and the causal FLOP convention."
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 2048,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "07e8a4fba5bfe8d951d74e75bcafd9cd5e5f3d46",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        166203.065788967,
+        214792.57066487824,
+        165774.80509250966
+      ],
+      "across_repeat_median_tokens_per_second": 166203.065788967,
+      "across_repeat_min_tokens_per_second": 165774.80509250966,
+      "across_repeat_max_tokens_per_second": 214792.57066487824,
+      "across_repeat_cv": 0.12623351697276244,
+      "pooled_median_tokens_per_second": 166173.7778501194,
+      "pooled_p25_tokens_per_second": 165893.60061468065,
+      "pooled_p75_tokens_per_second": 166877.29357624755,
+      "across_repeat_median_step_seconds": 0.012322275999963495,
+      "peak_allocated_mib": 88.517578125,
+      "peak_reserved_mib": 120.0,
+      "analytical_causal_flops": 34376515584,
+      "analytical_achieved_tflops": 2.789786203790748,
+      "analytical_t4_fp16_tensor_peak_tflops": 65.0,
+      "analytical_peak_fraction": 0.042919787750626895,
+      "note": "Throughput is measured. FLOPs, achieved TFLOP/s, and the T4 peak fraction are derived from the measured step time and the causal FLOP convention."
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 4096,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "07e8a4fba5bfe8d951d74e75bcafd9cd5e5f3d46",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        168022.4403819624,
+        169176.80349143659,
+        167747.42454776738
+      ],
+      "across_repeat_median_tokens_per_second": 168022.4403819624,
+      "across_repeat_min_tokens_per_second": 167747.42454776738,
+      "across_repeat_max_tokens_per_second": 169176.80349143659,
+      "across_repeat_cv": 0.0036791424520148212,
+      "pooled_median_tokens_per_second": 168022.4403819624,
+      "pooled_p25_tokens_per_second": 167190.32536279608,
+      "pooled_p75_tokens_per_second": 170538.23978616679,
+      "across_repeat_median_step_seconds": 0.024377697999966585,
+      "peak_allocated_mib": 177.033203125,
+      "peak_reserved_mib": 180.0,
+      "analytical_causal_flops": 137472507904,
+      "analytical_achieved_tflops": 5.6392735648865795,
+      "analytical_t4_fp16_tensor_peak_tflops": 65.0,
+      "analytical_peak_fraction": 0.08675805484440892,
+      "note": "Throughput is measured. FLOPs, achieved TFLOP/s, and the T4 peak fraction are derived from the measured step time and the causal FLOP convention."
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 8192,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "07e8a4fba5bfe8d951d74e75bcafd9cd5e5f3d46",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        82151.05449396672,
+        82477.95611091511,
+        82202.93258825375
+      ],
+      "across_repeat_median_tokens_per_second": 82202.93258825375,
+      "across_repeat_min_tokens_per_second": 82151.05449396672,
+      "across_repeat_max_tokens_per_second": 82477.95611091511,
+      "across_repeat_cv": 0.001743460151658764,
+      "pooled_median_tokens_per_second": 82379.4464634952,
+      "pooled_p25_tokens_per_second": 82055.38413108219,
+      "pooled_p75_tokens_per_second": 82674.04248314354,
+      "across_repeat_median_step_seconds": 0.09965586399999893,
+      "peak_allocated_mib": 354.064453125,
+      "peak_reserved_mib": 358.0,
+      "analytical_causal_flops": 549822922752,
+      "analytical_achieved_tflops": 5.51721595381488,
+      "analytical_t4_fp16_tensor_peak_tflops": 65.0,
+      "analytical_peak_fraction": 0.08488024544330584,
+      "note": "Throughput is measured. FLOPs, achieved TFLOP/s, and the T4 peak fraction are derived from the measured step time and the causal FLOP convention."
+    },
+    {
+      "origin": "measured",
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "global_sequence_length": 16384,
+      "dtype": "fp16",
+      "world_size": 1,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.14.1+cu130",
+      "git_commit": "07e8a4fba5bfe8d951d74e75bcafd9cd5e5f3d46",
+      "sdpa_backend": "pytorch_sdpa_mem_efficient",
+      "sdpa_backend_operator": "aten::_scaled_dot_product_efficient_attention",
+      "independent_repeats": 3,
+      "measured_rows": 30,
+      "repeat_median_tokens_per_second": [
+        41465.259260281484,
+        41092.24493867083,
+        40822.38793289847
+      ],
+      "across_repeat_median_tokens_per_second": 41092.24493867083,
+      "across_repeat_min_tokens_per_second": 40822.38793289847,
+      "across_repeat_max_tokens_per_second": 41465.259260281484,
+      "across_repeat_cv": 0.006408864442186516,
+      "pooled_median_tokens_per_second": 41128.052463416665,
+      "pooled_p25_tokens_per_second": 41009.559167869666,
+      "pooled_p75_tokens_per_second": 41389.6027991294,
+      "across_repeat_median_step_seconds": 0.3987127895000526,
+      "peak_allocated_mib": 708.126953125,
+      "peak_reserved_mib": 772.0,
+      "analytical_causal_flops": 2199157473280,
+      "analytical_achieved_tflops": 5.5156431676985616,
+      "analytical_t4_fp16_tensor_peak_tflops": 65.0,
+      "analytical_peak_fraction": 0.08485604873382402,
+      "note": "Throughput is measured. FLOPs, achieved TFLOP/s, and the T4 peak fraction are derived from the measured step time and the causal FLOP convention."
+    }
+  ],
+  "kaggle_measured": [
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward",
+      "global_sequence_length": 128,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "a10eb51ac30a8620e86e6423515e1743b203d923",
+      "sdpa_backend": null,
+      "sdpa_backend_operator": null,
+      "independent_repeats": 1,
+      "measured_rows": 20,
+      "repeat_median_tokens_per_second": [
+        82251.3693196174
+      ],
+      "across_repeat_median_tokens_per_second": 82251.3693196174,
+      "across_repeat_min_tokens_per_second": 82251.3693196174,
+      "across_repeat_max_tokens_per_second": 82251.3693196174,
+      "across_repeat_cv": null,
+      "pooled_median_tokens_per_second": 82251.3693196174,
+      "pooled_p25_tokens_per_second": 70720.30442894167,
+      "pooled_p75_tokens_per_second": 87065.65154042016,
+      "across_repeat_median_step_seconds": 0.0015563435154035687,
+      "peak_allocated_mib": 2.5,
+      "peak_reserved_mib": 4.0,
+      "analytical_causal_flops": 67633152,
+      "analytical_achieved_tflops": 0.04345644218684096,
+      "analytical_t4_fp16_tensor_peak_tflops": 65.0,
+      "analytical_peak_fraction": 0.0006685606490283224,
+      "note": "Throughput is measured. FLOPs, achieved TFLOP/s, and the T4 peak fraction are derived from the measured step time and the causal FLOP convention."
+    },
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward",
+      "global_sequence_length": 256,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "a10eb51ac30a8620e86e6423515e1743b203d923",
+      "sdpa_backend": null,
+      "sdpa_backend_operator": null,
+      "independent_repeats": 1,
+      "measured_rows": 20,
+      "repeat_median_tokens_per_second": [
+        98551.84990379855
+      ],
+      "across_repeat_median_tokens_per_second": 98551.84990379855,
+      "across_repeat_min_tokens_per_second": 98551.84990379855,
+      "across_repeat_max_tokens_per_second": 98551.84990379855,
+      "across_repeat_cv": null,
+      "pooled_median_tokens_per_second": 98551.84990379855,
+      "pooled_p25_tokens_per_second": 98323.05545084467,
+      "pooled_p75_tokens_per_second": 99384.24251487291,
+      "across_repeat_median_step_seconds": 0.002597626415081322,
+      "peak_allocated_mib": 5.0,
+      "peak_reserved_mib": 6.0,
+      "analytical_causal_flops": 269484032,
+      "analytical_achieved_tflops": 0.10374241285637813,
+      "analytical_t4_fp16_tensor_peak_tflops": 65.0,
+      "analytical_peak_fraction": 0.0015960371208673559,
+      "note": "Throughput is measured. FLOPs, achieved TFLOP/s, and the T4 peak fraction are derived from the measured step time and the causal FLOP convention."
+    },
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward",
+      "global_sequence_length": 512,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "a10eb51ac30a8620e86e6423515e1743b203d923",
+      "sdpa_backend": null,
+      "sdpa_backend_operator": null,
+      "independent_repeats": 1,
+      "measured_rows": 20,
+      "repeat_median_tokens_per_second": [
+        323487.3020946294
+      ],
+      "across_repeat_median_tokens_per_second": 323487.3020946294,
+      "across_repeat_min_tokens_per_second": 323487.3020946294,
+      "across_repeat_max_tokens_per_second": 323487.3020946294,
+      "across_repeat_cv": null,
+      "pooled_median_tokens_per_second": 323487.3020946294,
+      "pooled_p25_tokens_per_second": 308995.14206207043,
+      "pooled_p75_tokens_per_second": 334733.5095907595,
+      "across_repeat_median_step_seconds": 0.0015828059986233711,
+      "peak_allocated_mib": 10.0,
+      "peak_reserved_mib": 10.0,
+      "analytical_causal_flops": 1075838976,
+      "analytical_achieved_tflops": 0.679703625672192,
+      "analytical_t4_fp16_tensor_peak_tflops": 65.0,
+      "analytical_peak_fraction": 0.010456978856495262,
+      "note": "Throughput is measured. FLOPs, achieved TFLOP/s, and the T4 peak fraction are derived from the measured step time and the causal FLOP convention."
+    },
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward_backward",
+      "global_sequence_length": 128,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "a10eb51ac30a8620e86e6423515e1743b203d923",
+      "sdpa_backend": null,
+      "sdpa_backend_operator": null,
+      "independent_repeats": 1,
+      "measured_rows": 20,
+      "repeat_median_tokens_per_second": [
+        36875.83672003556
+      ],
+      "across_repeat_median_tokens_per_second": 36875.83672003556,
+      "across_repeat_min_tokens_per_second": 36875.83672003556,
+      "across_repeat_max_tokens_per_second": 36875.83672003556,
+      "across_repeat_cv": null,
+      "pooled_median_tokens_per_second": 36875.83672003556,
+      "pooled_p25_tokens_per_second": 32939.636523298424,
+      "pooled_p75_tokens_per_second": 37290.95167184473,
+      "across_repeat_median_step_seconds": 0.0034712034976109862,
+      "peak_allocated_mib": 3.76708984375,
+      "peak_reserved_mib": 6.0,
+      "analytical_causal_flops": 135266304,
+      "analytical_achieved_tflops": 0.03896812851597303,
+      "analytical_t4_fp16_tensor_peak_tflops": 65.0,
+      "analytical_peak_fraction": 0.0005995096694765082,
+      "note": "Throughput is measured. FLOPs, achieved TFLOP/s, and the T4 peak fraction are derived from the measured step time and the causal FLOP convention."
+    },
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward_backward",
+      "global_sequence_length": 256,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "a10eb51ac30a8620e86e6423515e1743b203d923",
+      "sdpa_backend": null,
+      "sdpa_backend_operator": null,
+      "independent_repeats": 1,
+      "measured_rows": 20,
+      "repeat_median_tokens_per_second": [
+        75420.51063429899
+      ],
+      "across_repeat_median_tokens_per_second": 75420.51063429899,
+      "across_repeat_min_tokens_per_second": 75420.51063429899,
+      "across_repeat_max_tokens_per_second": 75420.51063429899,
+      "across_repeat_cv": null,
+      "pooled_median_tokens_per_second": 75420.51063429899,
+      "pooled_p25_tokens_per_second": 73267.20415212416,
+      "pooled_p75_tokens_per_second": 76945.32109695225,
+      "across_repeat_median_step_seconds": 0.003394595463760197,
+      "peak_allocated_mib": 7.533203125,
+      "peak_reserved_mib": 28.0,
+      "analytical_causal_flops": 538968064,
+      "analytical_achieved_tflops": 0.15877239858294764,
+      "analytical_t4_fp16_tensor_peak_tflops": 65.0,
+      "analytical_peak_fraction": 0.0024426522858915023,
+      "note": "Throughput is measured. FLOPs, achieved TFLOP/s, and the T4 peak fraction are derived from the measured step time and the causal FLOP convention."
+    },
+    {
+      "origin": "measured",
+      "method": "ulysses",
+      "phase": "forward_backward",
+      "global_sequence_length": 512,
+      "dtype": "fp16",
+      "world_size": 2,
+      "gpu_model": "Tesla T4",
+      "torch_version": "2.11.0+cu130",
+      "git_commit": "a10eb51ac30a8620e86e6423515e1743b203d923",
+      "sdpa_backend": null,
+      "sdpa_backend_operator": null,
+      "independent_repeats": 1,
+      "measured_rows": 20,
+      "repeat_median_tokens_per_second": [
+        129315.60971536349
+      ],
+      "across_repeat_median_tokens_per_second": 129315.60971536349,
+      "across_repeat_min_tokens_per_second": 129315.60971536349,
+      "across_repeat_max_tokens_per_second": 129315.60971536349,
+      "across_repeat_cv": null,
+      "pooled_median_tokens_per_second": 129315.60971536349,
+      "pooled_p25_tokens_per_second": 120164.20713620303,
+      "pooled_p75_tokens_per_second": 148663.05098730422,
+      "across_repeat_median_step_seconds": 0.003963758586905897,
+      "peak_allocated_mib": 15.0654296875,
+      "peak_reserved_mib": 36.0,
+      "analytical_causal_flops": 2151677952,
+      "analytical_achieved_tflops": 0.5428377901489697,
+      "analytical_t4_fp16_tensor_peak_tflops": 65.0,
+      "analytical_peak_fraction": 0.008351350617676457,
+      "note": "Throughput is measured. FLOPs, achieved TFLOP/s, and the T4 peak fraction are derived from the measured step time and the causal FLOP convention."
+    }
+  ],
+  "colab_scaling": [
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 1024,
+      "to_length": 2048,
+      "length_ratio": 2.0,
+      "step_time_ratio": 3.163769415137697,
+      "throughput_ratio": 0.6321558027422974,
+      "allocated_memory_ratio": 1.999938968568813,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 2048,
+      "to_length": 4096,
+      "length_ratio": 2.0,
+      "step_time_ratio": 3.57659140324034,
+      "throughput_ratio": 0.5591912067565317,
+      "allocated_memory_ratio": 1.9999694833531692,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 4096,
+      "to_length": 8192,
+      "length_ratio": 2.0,
+      "step_time_ratio": 2.3281953968826343,
+      "throughput_ratio": 0.8602415740565972,
+      "allocated_memory_ratio": 1.9999847414437646,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 8192,
+      "to_length": 16384,
+      "length_ratio": 2.0,
+      "step_time_ratio": 3.5575639409673556,
+      "throughput_ratio": 0.5613936178358088,
+      "allocated_memory_ratio": 1.999992370663676,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 1024,
+      "to_length": 2048,
+      "length_ratio": 2.0,
+      "step_time_ratio": 3.3950864099081977,
+      "throughput_ratio": 0.5890756736735971,
+      "allocated_memory_ratio": 1.9999558713207715,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 2048,
+      "to_length": 4096,
+      "length_ratio": 2.0,
+      "step_time_ratio": 1.9783437735073297,
+      "throughput_ratio": 1.01094669694785,
+      "allocated_memory_ratio": 1.9999779351735398,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 4096,
+      "to_length": 8192,
+      "length_ratio": 2.0,
+      "step_time_ratio": 4.087993214131028,
+      "throughput_ratio": 0.48923782086120937,
+      "allocated_memory_ratio": 1.9999889674650544,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "single_gpu_sdpa",
+      "phase": "forward_backward",
+      "world_size": 1,
+      "dtype": "fp16",
+      "from_length": 8192,
+      "to_length": 16384,
+      "length_ratio": 2.0,
+      "step_time_ratio": 4.00089641990417,
+      "throughput_ratio": 0.4998878220622343,
+      "allocated_memory_ratio": 1.9999944837020978,
+      "origin": "derived_from_measured"
+    }
+  ],
+  "kaggle_scaling": [
+    {
+      "method": "ulysses",
+      "phase": "forward",
+      "world_size": 2,
+      "dtype": "fp16",
+      "from_length": 128,
+      "to_length": 256,
+      "length_ratio": 2.0,
+      "step_time_ratio": 1.6690572417797769,
+      "throughput_ratio": 1.1981788354287422,
+      "allocated_memory_ratio": 2.0,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "ulysses",
+      "phase": "forward",
+      "world_size": 2,
+      "dtype": "fp16",
+      "from_length": 256,
+      "to_length": 512,
+      "length_ratio": 2.0,
+      "step_time_ratio": 0.6093278038111648,
+      "throughput_ratio": 3.2824072040291656,
+      "allocated_memory_ratio": 2.0,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "ulysses",
+      "phase": "forward_backward",
+      "world_size": 2,
+      "dtype": "fp16",
+      "from_length": 128,
+      "to_length": 256,
+      "length_ratio": 2.0,
+      "step_time_ratio": 0.9779304111949894,
+      "throughput_ratio": 2.04525557499611,
+      "allocated_memory_ratio": 1.999740764744005,
+      "origin": "derived_from_measured"
+    },
+    {
+      "method": "ulysses",
+      "phase": "forward_backward",
+      "world_size": 2,
+      "dtype": "fp16",
+      "from_length": 256,
+      "to_length": 512,
+      "length_ratio": 2.0,
+      "step_time_ratio": 1.1676674376142708,
+      "throughput_ratio": 1.7145947253313163,
+      "allocated_memory_ratio": 1.9998703655690953,
+      "origin": "derived_from_measured"
+    }
+  ],
+  "analytical_p2_fp16": [
+    {
+      "origin": "analytical",
+      "sequence_length": 128,
+      "world_size": 2,
+      "dtype": "fp16",
+      "forward_causal_flops": 67633152,
+      "ulysses_pairs_per_rank_per_head": [
+        8256,
+        8256
+      ],
+      "ulysses_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ring_contiguous_pairs": [
+        2080,
+        6176
+      ],
+      "ring_contiguous_imbalance": {
+        "max_over_mean": 1.496124031007752,
+        "coefficient_of_variation": 0.49612403100775193
+      },
+      "ring_zigzag_pairs": [
+        4128,
+        4128
+      ],
+      "ring_zigzag_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ulysses_forward_alltoall_elements_per_rank": 262144.0,
+      "ulysses_forward_alltoall_bytes_per_rank": 524288.0,
+      "ring_forward_kv_elements_per_rank": 262144,
+      "ring_forward_kv_bytes_per_rank": 524288.0
+    },
+    {
+      "origin": "analytical",
+      "sequence_length": 256,
+      "world_size": 2,
+      "dtype": "fp16",
+      "forward_causal_flops": 269484032,
+      "ulysses_pairs_per_rank_per_head": [
+        32896,
+        32896
+      ],
+      "ulysses_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ring_contiguous_pairs": [
+        8256,
+        24640
+      ],
+      "ring_contiguous_imbalance": {
+        "max_over_mean": 1.4980544747081712,
+        "coefficient_of_variation": 0.4980544747081712
+      },
+      "ring_zigzag_pairs": [
+        16448,
+        16448
+      ],
+      "ring_zigzag_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ulysses_forward_alltoall_elements_per_rank": 524288.0,
+      "ulysses_forward_alltoall_bytes_per_rank": 1048576.0,
+      "ring_forward_kv_elements_per_rank": 524288,
+      "ring_forward_kv_bytes_per_rank": 1048576.0
+    },
+    {
+      "origin": "analytical",
+      "sequence_length": 512,
+      "world_size": 2,
+      "dtype": "fp16",
+      "forward_causal_flops": 1075838976,
+      "ulysses_pairs_per_rank_per_head": [
+        131328,
+        131328
+      ],
+      "ulysses_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ring_contiguous_pairs": [
+        32896,
+        98432
+      ],
+      "ring_contiguous_imbalance": {
+        "max_over_mean": 1.4990253411306043,
+        "coefficient_of_variation": 0.49902534113060426
+      },
+      "ring_zigzag_pairs": [
+        65664,
+        65664
+      ],
+      "ring_zigzag_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ulysses_forward_alltoall_elements_per_rank": 1048576.0,
+      "ulysses_forward_alltoall_bytes_per_rank": 2097152.0,
+      "ring_forward_kv_elements_per_rank": 1048576,
+      "ring_forward_kv_bytes_per_rank": 2097152.0
+    },
+    {
+      "origin": "analytical",
+      "sequence_length": 1024,
+      "world_size": 2,
+      "dtype": "fp16",
+      "forward_causal_flops": 4299161600,
+      "ulysses_pairs_per_rank_per_head": [
+        524800,
+        524800
+      ],
+      "ulysses_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ring_contiguous_pairs": [
+        131328,
+        393472
+      ],
+      "ring_contiguous_imbalance": {
+        "max_over_mean": 1.4995121951219512,
+        "coefficient_of_variation": 0.4995121951219512
+      },
+      "ring_zigzag_pairs": [
+        262400,
+        262400
+      ],
+      "ring_zigzag_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ulysses_forward_alltoall_elements_per_rank": 2097152.0,
+      "ulysses_forward_alltoall_bytes_per_rank": 4194304.0,
+      "ring_forward_kv_elements_per_rank": 2097152,
+      "ring_forward_kv_bytes_per_rank": 4194304.0
+    },
+    {
+      "origin": "analytical",
+      "sequence_length": 2048,
+      "world_size": 2,
+      "dtype": "fp16",
+      "forward_causal_flops": 17188257792,
+      "ulysses_pairs_per_rank_per_head": [
+        2098176,
+        2098176
+      ],
+      "ulysses_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ring_contiguous_pairs": [
+        524800,
+        1573376
+      ],
+      "ring_contiguous_imbalance": {
+        "max_over_mean": 1.4997559785261103,
+        "coefficient_of_variation": 0.4997559785261103
+      },
+      "ring_zigzag_pairs": [
+        1049088,
+        1049088
+      ],
+      "ring_zigzag_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ulysses_forward_alltoall_elements_per_rank": 4194304.0,
+      "ulysses_forward_alltoall_bytes_per_rank": 8388608.0,
+      "ring_forward_kv_elements_per_rank": 4194304,
+      "ring_forward_kv_bytes_per_rank": 8388608.0
+    },
+    {
+      "origin": "analytical",
+      "sequence_length": 4096,
+      "world_size": 2,
+      "dtype": "fp16",
+      "forward_causal_flops": 68736253952,
+      "ulysses_pairs_per_rank_per_head": [
+        8390656,
+        8390656
+      ],
+      "ulysses_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ring_contiguous_pairs": [
+        2098176,
+        6292480
+      ],
+      "ring_contiguous_imbalance": {
+        "max_over_mean": 1.4998779594825482,
+        "coefficient_of_variation": 0.4998779594825482
+      },
+      "ring_zigzag_pairs": [
+        4195328,
+        4195328
+      ],
+      "ring_zigzag_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ulysses_forward_alltoall_elements_per_rank": 8388608.0,
+      "ulysses_forward_alltoall_bytes_per_rank": 16777216.0,
+      "ring_forward_kv_elements_per_rank": 8388608,
+      "ring_forward_kv_bytes_per_rank": 16777216.0
+    },
+    {
+      "origin": "analytical",
+      "sequence_length": 8192,
+      "world_size": 2,
+      "dtype": "fp16",
+      "forward_causal_flops": 274911461376,
+      "ulysses_pairs_per_rank_per_head": [
+        33558528,
+        33558528
+      ],
+      "ulysses_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ring_contiguous_pairs": [
+        8390656,
+        25167872
+      ],
+      "ring_contiguous_imbalance": {
+        "max_over_mean": 1.499938972293421,
+        "coefficient_of_variation": 0.4999389722934212
+      },
+      "ring_zigzag_pairs": [
+        16779264,
+        16779264
+      ],
+      "ring_zigzag_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ulysses_forward_alltoall_elements_per_rank": 16777216.0,
+      "ulysses_forward_alltoall_bytes_per_rank": 33554432.0,
+      "ring_forward_kv_elements_per_rank": 16777216,
+      "ring_forward_kv_bytes_per_rank": 33554432.0
+    },
+    {
+      "origin": "analytical",
+      "sequence_length": 16384,
+      "world_size": 2,
+      "dtype": "fp16",
+      "forward_causal_flops": 1099578736640,
+      "ulysses_pairs_per_rank_per_head": [
+        134225920,
+        134225920
+      ],
+      "ulysses_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ring_contiguous_pairs": [
+        33558528,
+        100667392
+      ],
+      "ring_contiguous_imbalance": {
+        "max_over_mean": 1.4999694842844065,
+        "coefficient_of_variation": 0.49996948428440646
+      },
+      "ring_zigzag_pairs": [
+        67112960,
+        67112960
+      ],
+      "ring_zigzag_imbalance": {
+        "max_over_mean": 1.0,
+        "coefficient_of_variation": 0.0
+      },
+      "ulysses_forward_alltoall_elements_per_rank": 33554432.0,
+      "ulysses_forward_alltoall_bytes_per_rank": 67108864.0,
+      "ring_forward_kv_elements_per_rank": 33554432,
+      "ring_forward_kv_bytes_per_rank": 67108864.0
+    }
+  ],
+  "correctness_match": [
+    {
+      "sequence_length": 128,
+      "single_gpu_output_max_abs": 0.0016531944274902344,
+      "distributed_output_max_abs": 0.0016531944274902344,
+      "single_gpu_dq_max_abs": 0.0020439624786376953,
+      "distributed_dq_max_abs": 0.0020439624786376953,
+      "output_max_abs_equal": true,
+      "origin": "measured_correctness"
+    },
+    {
+      "sequence_length": 256,
+      "single_gpu_output_max_abs": 0.0016531944274902344,
+      "distributed_output_max_abs": 0.0016531944274902344,
+      "single_gpu_dq_max_abs": 0.0020439624786376953,
+      "distributed_dq_max_abs": 0.0020439624786376953,
+      "output_max_abs_equal": true,
+      "origin": "measured_correctness"
+    },
+    {
+      "sequence_length": 512,
+      "single_gpu_output_max_abs": 0.0016531944274902344,
+      "distributed_output_max_abs": 0.0016531944274902344,
+      "single_gpu_dq_max_abs": 0.0020439624786376953,
+      "distributed_dq_max_abs": 0.0020439624786376953,
+      "output_max_abs_equal": true,
+      "origin": "measured_correctness"
+    }
+  ],
+  "limits": [
+    "Colab and Kaggle are different hosts and PyTorch builds, so their times are not a speedup pair.",
+    "Kaggle lengths 128, 256, and 512 are the measured distributed pilot. Longer Kaggle lengths are not in this archive.",
+    "FLOP and byte counts are analytical."
+  ]
+}

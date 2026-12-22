@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from spbench.attention_math import reference_attention
+from spbench.attention_math import reference_attention_for_length
 from spbench.capacity import capacity_record
 from spbench.config import load_config
 from spbench.hardware import detect_hardware
@@ -442,11 +442,11 @@ def correctness_against_reference(support: dict, lengths: list[int], config: dic
         key = generate_bshd(positions, 1, int(config["num_heads"]), int(config["head_dim"]), int(config["seed"]), "k")
         value = generate_bshd(positions, 1, int(config["num_heads"]), int(config["head_dim"]), int(config["seed"]), "v")
         incoming = generate_bshd(positions, 1, int(config["num_heads"]), int(config["head_dim"]), int(config["seed"]), "do")
-        reference = reference_attention(query, key, value, causal=True)
+        reference = reference_attention_for_length(query, key, value, causal=True)
         reference_query = query.detach().clone().requires_grad_(True)
         reference_key = key.detach().clone().requires_grad_(True)
         reference_value = value.detach().clone().requires_grad_(True)
-        reference_out = reference_attention(reference_query, reference_key, reference_value, causal=True)
+        reference_out = reference_attention_for_length(reference_query, reference_key, reference_value, causal=True)
         (reference_out * incoming).sum().backward()
         gpu_query = query.to(device="cuda", dtype=dtype).detach().requires_grad_(True)
         gpu_key = key.to(device="cuda", dtype=dtype).detach().requires_grad_(True)
@@ -575,7 +575,7 @@ def _write_failed_attempt(
     return run_id
 
 
-def sweep_subprocess(config_path: str, output_dir: str) -> dict[str, Any]:
+def sweep_subprocess(config_path: str, output_dir: str, lengths: list[int] | None = None) -> dict[str, Any]:
     support = detect_baseline_support()
     config = load_config(config_path)
     destination = Path(output_dir)
@@ -600,7 +600,10 @@ def sweep_subprocess(config_path: str, output_dir: str) -> dict[str, Any]:
         manifest["lengths"].append({"status": "skipped", "reason": support["reason"]})
         (destination / "baseline_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
         return manifest
-    lengths = [int(length) for length in config["colab_baseline_sequence_lengths"]]
+    if lengths is None:
+        lengths = [int(length) for length in config["colab_baseline_sequence_lengths"]]
+    else:
+        lengths = [int(length) for length in lengths]
     all_records = []
     for phase in PHASES:
         attempts = []
@@ -687,10 +690,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", default=None)
     parser.add_argument("--sweep", action="store_true")
     parser.add_argument("--output-dir", default="results/raw/baseline")
+    parser.add_argument("--lengths", default=None, help="Comma-separated lengths. Default: colab_baseline_sequence_lengths.")
     args = parser.parse_args(argv)
     os.environ.setdefault("MPLBACKEND", "Agg")
     if args.sweep:
-        sweep_subprocess(args.config, args.output_dir)
+        lengths = [int(item) for item in args.lengths.split(",")] if args.lengths else None
+        sweep_subprocess(args.config, args.output_dir, lengths=lengths)
         return 0
     support = detect_baseline_support()
     if not args.once:

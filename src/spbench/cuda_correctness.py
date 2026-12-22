@@ -74,7 +74,7 @@ def _run(args: argparse.Namespace) -> int:
     import torch.distributed as dist
 
     from spbench.adapters import ADAPTERS
-    from spbench.attention_math import reference_attention
+    from spbench.attention_math import reference_attention_for_length
     from spbench.benchmark import _positions_for, _prepared_forward, case_from_args
     from spbench.distributed_launch import assign_cuda_device, launch_configuration_errors
     from spbench.errors import UnavailableBackend
@@ -162,7 +162,7 @@ def _run(args: argparse.Namespace) -> int:
             reference_k = generate_bshd(full, case.batch_size, case.heads, case.head_dim, seed, "k").requires_grad_(True)
             reference_v = generate_bshd(full, case.batch_size, case.heads, case.head_dim, seed, "v").requires_grad_(True)
             reference_do = generate_bshd(full, case.batch_size, case.heads, case.head_dim, seed, "do")
-            reference_out = reference_attention(reference_q, reference_k, reference_v, causal=True)
+            reference_out = reference_attention_for_length(reference_q, reference_k, reference_v, causal=True)
             (reference_out * reference_do).sum().backward()
             assembled_out = assemble_bshd([item.float().cpu() for item in gathered_output], positions_by_rank, case.global_sequence_length)
             assembled_dq = assemble_bshd([item.float().cpu() for item in gathered_dq], positions_by_rank, case.global_sequence_length)
